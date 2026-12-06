@@ -1,0 +1,234 @@
+{
+ "python": [
+  {
+   "name": "anthropic",
+   "version": "2.14.0",
+   "license": "Apache-2.0",
+   "url": "https://github.com/anthropics/anthropic-sdk-python"
+  },
+  {
+   "name": "fastapi",
+   "version": "0.165.0",
+   "license": "MIT",
+   "url": "https://github.com/fastapi/fastapi"
+  },
+  {
+   "name": "folium",
+   "version": "1.0.0",
+   "license": "MIT",
+   "url": "https://github.com/python-visualization/folium"
+  },
+  {
+   "name": "geopandas",
+   "version": "1.2.0",
+   "license": "BSD-3-Clause",
+   "url": "https://geopandas.org"
+  },
+  {
+   "name": "matplotlib",
+   "version": "3.11.2",
+   "license": "Python Software Foundation License",
+   "url": "https://matplotlib.org"
+  },
+  {
+   "name": "networkx",
+   "version": "3.7",
+   "license": "BSD-3-Clause",
+   "url": "https://networkx.org/"
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "url": "https://numpy.org"
+  },
+  {
+   "name": "optuna",
+   "version": "5.1.0",
+   "license": "MIT License",
+   "url": "https://optuna.org/"
+  },
+  {
+   "name": "osmnx",
+   "version": "2.2.0",
+   "license": "MIT",
+   "url": "https://osmnx.readthedocs.io"
+  },
+  {
+   "name": "pandas",
+   "version": "3.1.1",
+   "license": "BSD-3-Clause",
+   "url": "https://pandas.pydata.org"
+  },
+  {
+   "name": "pyarrow",
+   "version": "26.0.1",
+   "license": "Apache-2.0",
+   "url": "https://arrow.apache.org/"
+  },
+  {
+   "name": "pydantic",
+   "version": "2.14.4",
+   "license": "MIT",
+   "url": "https://github.com/pydantic/pydantic"
+  },
+  {
+   "name": "pyproj",
+   "version": "3.8.0",
+   "license": "MIT",
+   "url": "https://github.com/pyproj4/pyproj"
+  },
+  {
+   "name": "pyyaml",
+   "version": "6.0.4",
+   "license": "MIT",
+   "url": "https://pyyaml.org/"
+  },
+  {
+   "name": "scipy",
+   "version": "1.18.1",
+   "license": "BSD License",
+   "url": "https://scipy.org/"
+  },
+  {
+   "name": "shapely",
+   "version": "2.2.0",
+   "license": "BSD-3-Clause",
+   "url": "https://shapely.readthedocs.io/"
+  },
+  {
+   "name": "uvicorn",
+   "version": "0.55.0",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/Kludex/uvicorn/releases"
+  },
+  {
+   "name": "websockets",
+   "version": "17.4",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/python-websockets/websockets"
+  }
+ ],
+ "web": [
+  {
+   "name": "@base-ui/react",
+   "version": "1.9.0",
+   "license": "MIT",
+   "url": "https://base-ui.com"
+  },
+  {
+   "name": "@deck.gl/core",
+   "version": "9.4.2",
+   "license": "MIT",
+   "url": "https://deck.gl"
+  },
+  {
+   "name": "@deck.gl/geo-layers",
+   "version": "9.4.2",
+   "license": "MIT",
+   "url": "https://deck.gl"
+  },
+  {
+   "name": "@deck.gl/layers",
+   "version": "9.4.2",
+   "license": "MIT",
+   "url": "https://deck.gl"
+  },
+  {
+   "name": "@deck.gl/mapbox",
+   "version": "9.4.2",
+   "license": "MIT",
+   "url": "https://deck.gl"
+  },
+  {
+   "name": "@tanstack/react-query",
+   "version": "5.108.4",
+   "license": "MIT",
+   "url": "https://tanstack.com/query"
+  },
+  {
+   "name": "class-variance-authority",
+   "version": "0.7.1",
+   "license": "Apache-2.0",
+   "url": "https://github.com/joe-bell/cva#readme"
+  },
+  {
+   "name": "cn",
+   "version": "0.5.2",
+   "license": "MIT",
+   "url": "https://github.com/shadcn-ui/cn.git"
+  },
+  {
+   "name": "d3",
+   "version": "7.9.2",
+   "license": "ISC",
+   "url": "https://d3js.org"
+  },
+  {
+   "name": "framer-motion",
+   "version": "14.14.0",
+   "license": "MIT",
+   "url": ""
+  },
+  {
+   "name": "lucide-react",
+   "version": "1.84.0",
+   "license": "ISC",
+   "url": "https://lucide.dev"
+  },
+  {
+   "name": "maplibre-gl",
+   "version": "5.24.1",
+   "license": "BSD-3-Clause",
+   "url": "https://maplibre.org/"
+  },
+  {
+   "name": "next",
+   "version": "16.4.6",
+   "license": "MIT",
+   "url": "https://nextjs.org"
+  },
+  {
+   "name": "react",
+   "version": "19.3.0",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "react-dom",
+   "version": "19.3.0",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "recharts",
+   "version": "3.11.3",
+   "license": "MIT",
+   "url": "https://github.com/recharts/recharts"
+  },
+  {
+   "name": "shadcn",
+   "version": "4.23.1",
+   "license": "MIT",
+   "url": "https://ui.shadcn.com"
+  },
+  {
+   "name": "tw-animate-css",
+   "version": "1.4.0",
+   "license": "MIT",
+   "url": "https://github.com/Wombosvideo/tw-animate-css#readme"
+  },
+  {
+   "name": "zod",
+   "version": "4.6.7",
+   "license": "MIT",
+   "url": "https://zod.dev"
+  },
+  {
+   "name": "zustand",
+   "version": "5.1.0",
+   "license": "MIT",
+   "url": "https://github.com/pmndrs/zustand"
+  }
+ ]
+}

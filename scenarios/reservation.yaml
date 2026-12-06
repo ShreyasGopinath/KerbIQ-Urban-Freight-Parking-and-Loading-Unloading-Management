@@ -1,0 +1,10 @@
+name: reservation
+description: "P3 — 15-minute slot reservation (50% adoption, 10% no-show, 100 INR overstay penalty)."
+policies:
+  - type: reservation
+    params:
+      slot_s: 900
+      adoption_rate: 0.50
+      no_show_prob: 0.10
+      overstay_penalty_inr: 100.0
+      booking_fee_inr: 10.0

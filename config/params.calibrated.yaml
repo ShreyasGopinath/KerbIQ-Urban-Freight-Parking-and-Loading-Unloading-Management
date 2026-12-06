@@ -1,0 +1,242 @@
+network:
+  study_centre_lat: 12.985
+  study_centre_lon: 77.6101
+  study_radius_m: 700.0
+  crs: EPSG:32643
+  highway_speed_kmh:
+    motorway: 80.0
+    trunk: 60.0
+    primary: 40.0
+    secondary: 30.0
+    tertiary: 25.0
+    tertiary_link: 20.0
+    residential: 20.0
+    unclassified: 20.0
+    service: 15.0
+    living_street: 10.0
+  highway_lanes_default:
+    motorway: 3
+    trunk: 2
+    primary: 2
+    secondary: 2
+    tertiary: 2
+    tertiary_link: 1
+    residential: 1
+    unclassified: 1
+    service: 1
+    living_street: 1
+  highway_base_cap_veh_h_per_lane:
+    motorway: 1800.0
+    trunk: 1500.0
+    primary: 1200.0
+    secondary: 900.0
+    tertiary: 750.0
+    tertiary_link: 500.0
+    residential: 400.0
+    unclassified: 500.0
+    service: 300.0
+    living_street: 200.0
+kerb:
+  bay_length_m: 6.0
+  junction_buffer_m: 15.0
+  legal_share: 0.6
+  excluded_highway_types:
+  - motorway
+  - trunk
+  - motorway_link
+  - trunk_link
+  allowed_classes_default:
+  - goods3w
+  - lcv
+  - mcv
+  - cargobike
+  min_residual_bay_m: 1.0
+vehicles:
+  footprints:
+    handcart:
+      length_m: 1.5
+      width_m: 0.8
+    cargobike:
+      length_m: 2.5
+      width_m: 1.0
+    goods3w:
+      length_m: 3.5
+      width_m: 1.4
+    lcv:
+      length_m: 5.0
+      width_m: 1.9
+    mcv:
+      length_m: 7.5
+      width_m: 2.3
+dwell:
+  lognormal_params:
+    handcart:
+      mu: 1.5
+      sigma: 0.5
+    cargobike:
+      mu: 2.0
+      sigma: 0.5
+    goods3w:
+      mu: 3.0
+      sigma: 0.6
+    lcv:
+      mu: 4.0
+      sigma: 0.6
+    mcv:
+      mu: 6.0
+      sigma: 0.7
+  dwell_min_clip_min: 1.0
+  dwell_max_clip_min: 240.0
+demand:
+  seed: 42
+  demand_scale: 1.0
+  delivery_rates_per_day:
+    grocery: 6.0
+    restaurant: 4.0
+    clothing: 2.0
+    electronics: 3.0
+    pharmacy: 3.0
+    other: 2.0
+  tod_profiles:
+    grocery:
+    - 0.35
+    - 0.25
+    - 0.3
+    - 0.1
+    restaurant:
+    - 0.2
+    - 0.3
+    - 0.35
+    - 0.15
+    clothing:
+    - 0.15
+    - 0.3
+    - 0.4
+    - 0.15
+    electronics:
+    - 0.2
+    - 0.3
+    - 0.35
+    - 0.15
+    pharmacy:
+    - 0.25
+    - 0.35
+    - 0.3
+    - 0.1
+    other:
+    - 0.25
+    - 0.25
+    - 0.3
+    - 0.2
+  vehicle_class_shares:
+    grocery:
+      goods3w: 0.5
+      lcv: 0.35
+      mcv: 0.1
+      cargobike: 0.05
+    restaurant:
+      goods3w: 0.55
+      lcv: 0.3
+      mcv: 0.05
+      cargobike: 0.1
+    clothing:
+      goods3w: 0.4
+      lcv: 0.45
+      mcv: 0.15
+      cargobike: 0.0
+    default:
+      goods3w: 0.5
+      lcv: 0.35
+      mcv: 0.1
+      cargobike: 0.05
+poi:
+  osm_shop_tags:
+  - supermarket
+  - convenience
+  - clothes
+  - electronics
+  - pharmacy
+  - general
+  - wholesale
+  - hardware
+  - furniture
+  - mobile_phone
+  osm_amenity_tags:
+  - restaurant
+  - cafe
+  - fast_food
+  tag_to_category:
+    supermarket: grocery
+    convenience: grocery
+    wholesale: grocery
+    general: grocery
+    hardware: other
+    furniture: other
+    restaurant: restaurant
+    cafe: restaurant
+    fast_food: restaurant
+    clothes: clothing
+    electronics: electronics
+    mobile_phone: electronics
+    pharmacy: pharmacy
+choice:
+  walk_time_coeff: -0.09804447304189877
+  price_coeff: -0.1
+  occupancy_coeff: -1.5
+  walk_radius_m: 150.0
+  patience_s: 174.66311976626912
+  cruise_speed_kmh: 10.0
+  wait_coeff: -0.02
+  double_park_coeff: -0.29929748786541893
+  footpath_park_coeff: -1.170229436798313
+  max_search_retries: 3
+  walk_speed_m_s: 1.3
+  cruise_wait_step_s: 60.0
+congestion:
+  bpr_alpha: 0.15
+  bpr_beta: 4.0
+  blockage_cap: 0.9
+  double_park_blockage_factor:
+    handcart: 0.06818249672071007
+    cargobike: 0.10227374508106508
+    goods3w: 0.17045624180177515
+    lcv: 0.2386387385224852
+    mcv: 0.3409124836035503
+  background_flow_tod:
+  - 0.35
+  - 0.25
+  - 0.4
+  - 0.4
+  delay_reference_speed_kmh: 25.0
+enforcement:
+  fine_probability_per_min: 0.005
+  fine_amount_inr: 500.0
+  detection_radius_m: 100.0
+  patrol_speed_kmh: 15.0
+  force_depart_on_fine: false
+  intensity_scale: 1.0
+emissions:
+  co2_g_per_km:
+    handcart: 0.0
+    cargobike: 0.0
+    goods3w: 120.0
+    lcv: 185.0
+    mcv: 280.0
+  idling_co2_g_per_min:
+    handcart: 0.0
+    cargobike: 0.0
+    goods3w: 2.5
+    lcv: 4.0
+    mcv: 6.5
+economics:
+  driver_vot_inr_per_hr: 200.0
+  default_price_inr_per_15min: 0.0
+engine:
+  sim_start_s: 21600
+  sim_end_s: 79200
+  state_refresh_s: 10
+  enforcement_tick_s: 60
+  timeseries_bin_s: 300
+  ema_tau_s: 300.0
+  routing_cache_bucket_s: 10
+  edge_speed_sample_s: 60

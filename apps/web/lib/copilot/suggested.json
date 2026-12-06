@@ -1,0 +1,8 @@
+[
+  { "id": "compare-combined", "text": "How does the combined package compare with the baseline?" },
+  { "id": "busiest-bays", "text": "Which kerb bays are busiest in the baseline, and how much double-parking is on their streets?" },
+  { "id": "optimiser", "text": "What did the optimiser find? Summarise the Pareto front." },
+  { "id": "add-bays", "text": "What if we add 30 loading bays where illegal parking is worst?" },
+  { "id": "price-bays", "text": "Price loading bays dynamically up to ₹60 an hour, and run it." },
+  { "id": "out-of-scope", "text": "What if it rains all afternoon?" }
+]

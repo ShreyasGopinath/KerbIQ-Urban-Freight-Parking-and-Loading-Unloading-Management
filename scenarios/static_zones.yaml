@@ -1,0 +1,9 @@
+name: static_zones
+description: "P1 — 30 dedicated loading bays near highest-demand clusters (illegal bays converted first)."
+policies:
+  - type: static_zones
+    params:
+      n_bays: 30
+      selection_rule: illegal_first
+      allowed_classes: [goods3w, lcv, mcv, cargobike]
+      price_per_hour: 0.0

@@ -1,0 +1,12 @@
+name: dynamic_pricing
+description: "P4 — 15-minute dynamic kerb pricing targeting 50-80% bay occupancy."
+policies:
+  - type: dynamic_pricing
+    params:
+      interval_s: 900
+      min_price_inr: 0.0
+      max_price_inr: 100.0
+      step_inr: 10.0
+      target_occ_low: 0.50
+      target_occ_high: 0.80
+      initial_price_inr: 10.0

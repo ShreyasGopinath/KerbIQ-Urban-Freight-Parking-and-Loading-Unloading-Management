@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "title": "KerbIQ: freight at the kerb on Commercial Street",
+  "note": "Numbers in captions are templates resolved from the API (or the offline demo bundle) when the step plays. Nothing here is hard-coded data.",
+  "steps": [
+    {
+      "id": "chaos",
+      "route": "/",
+      "durationMs": 16000,
+      "caption": {
+        "title": "Peak hour on Commercial Street",
+        "body": "A simulated weekday, today's kerb rules. Red rings are delivery vehicles double-parked in the live lane, amber dots are parked on the footpath. Across the day: {{run:demo_baseline.kpis.dp_minutes_total|0}} vehicle-minutes of double-parking and {{run:demo_baseline.kpis.compliance_rate|pct}} of deliveries parked legally."
+      },
+      "actions": [
+        { "type": "loadRun", "runId": "demo_baseline", "scenario": "baseline" },
+        { "type": "seek", "t": 43200 },
+        { "type": "rate", "rate": 60 },
+        { "type": "play" },
+        { "type": "cameraPath", "keyframes": [
+          { "center": [77.6099, 12.9852], "zoom": 15.6, "pitch": 50, "bearing": -17, "durationMs": 0 },
+          { "center": [77.6079, 12.9823], "zoom": 17.2, "pitch": 62, "bearing": -60, "durationMs": 6000 },
+          { "center": [77.6074, 12.9826], "zoom": 17.6, "pitch": 66, "bearing": -95, "durationMs": 8000 }
+        ] }
+      ]
+    },
+    {
+      "id": "inaction",
+      "route": "/compare?a=demo_batch_baseline&b=demo_batch_combined_example",
+      "durationMs": 15000,
+      "caption": {
+        "title": "What doing nothing costs",
+        "body": "The counter adds up delay (value of time), extra fuel and fines forgone, comparing today's rules with a combined policy package, as the day plays. Its formula is in the panel's info tooltip."
+      },
+      "actions": [
+        { "type": "seek", "t": 25200 },
+        { "type": "rate", "rate": 600 },
+        { "type": "play" },
+        { "type": "highlight", "testId": "cost-of-inaction" }
+      ]
+    },
+    {
+      "id": "apply",
+      "route": "/lab",
+      "durationMs": 12000,
+      "caption": {
+        "title": "Apply a policy",
+        "body": "In the Policy Lab the package is four components: dedicated loading zones, dynamic kerb pricing, an off-peak delivery incentive and active patrols. Every slider is generated from the simulator's own parameter schema and validated as you type."
+      },
+      "actions": [
+        { "type": "labPreset", "name": "combined_example" },
+        { "type": "highlight", "testId": "builder" }
+      ]
+    },
+    {
+      "id": "improvement",
+      "route": "/compare?a=demo_batch_baseline&b=demo_batch_combined_example",
+      "durationMs": 16000,
+      "caption": {
+        "title": "Side by side",
+        "body": "Same day, same deliveries, one clock. Over {{impact:demo_batch_baseline:demo_batch_combined_example.n_seeds|0}} simulated days the package cuts double-parking by {{impact:demo_batch_baseline:demo_batch_combined_example.metrics.dp.effect|1}} vehicle-minutes a day (± {{impact:demo_batch_baseline:demo_batch_combined_example.metrics.dp.ci95|1}}) and raises legal parking by {{impact:demo_batch_baseline:demo_batch_combined_example.metrics.compliance.effect|pp}}."
+      },
+      "actions": [
+        { "type": "seek", "t": 43200 },
+        { "type": "rate", "rate": 60 },
+        { "type": "play" },
+        { "type": "highlight", "testId": "delta-cards" }
+      ]
+    },
+    {
+      "id": "pareto",
+      "route": "/pareto",
+      "durationMs": 12000,
+      "caption": {
+        "title": "Searching for better policies",
+        "body": "An NSGA-II optimiser tried {{pareto.n_trials|0}} policy combinations, each over several simulated days. {{pareto.n_pareto|0}} of them are Pareto-optimal: no other policy beats them on every objective at once."
+      },
+      "actions": [{ "type": "highlight", "testId": "pareto-scatter" }]
+    },
+    {
+      "id": "copilot",
+      "route": "/pareto",
+      "durationMs": 14000,
+      "copilot": {
+        "question": "Which part of the package does the most for double-parking?",
+        "figures": [
+          { "label": "Enforcement (patrols)", "template": "{{ablation.shapley.dp_minutes_total.enforcement|1}} veh-min/day" },
+          { "label": "Off-peak incentive", "template": "{{ablation.shapley.dp_minutes_total.offpeak|1}} veh-min/day" },
+          { "label": "Static loading zones", "template": "{{ablation.shapley.dp_minutes_total.static_zones|1}} veh-min/day" },
+          { "label": "Dynamic pricing", "template": "{{ablation.shapley.dp_minutes_total.dynamic_pricing|1}} veh-min/day" }
+        ]
+      },
+      "caption": {
+        "title": "Ask the Copilot",
+        "body": "The AI Copilot arrives in Phase 7. Here is the question it will answer and the simulated figures it would draw on (exact Shapley contributions, {{ablation.seeds.length|0}} seeds per combination)."
+      },
+      "actions": []
+    }
+  ]
+}

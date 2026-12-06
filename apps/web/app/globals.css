@@ -1,0 +1,331 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * KerbIQ design tokens (Tailwind v4 has no tailwind.config: tokens live here).
+ * Semantic palette per CLAUDE.md: flow = cyan/teal, stress = amber,
+ * blockage = red, compliant = green. Contrast pairs are checked in
+ * docs/DECISIONS.md (WCAG AA on the glass surface).
+ */
+@theme {
+  /* Ground and surfaces: blue-black of a sodium-lit street at night */
+  --color-ground: #06121a;
+  --color-ground-2: #0a1c25;
+  --color-glass: rgb(9 26 34 / 0.76);
+  --color-glass-strong: rgb(9 26 34 / 0.86);
+  --color-line: rgb(148 226 236 / 0.14);
+  --color-line-strong: rgb(148 226 236 / 0.28);
+
+  /* Ink */
+  --color-ink: #e6f1f3;
+  --color-ink-2: #a3bcc2;
+  --color-ink-3: #88a3aa;
+
+  /* Semantic */
+  --color-flow: #2dd4bf;
+  --color-flow-dim: #1a8f82;
+  --color-stress: #f5b544;
+  --color-block: #f4605c;
+  /* Text-on-glass variant of blockage red (AA even over a congested road). */
+  --color-block-ink: #ffa096;
+  --color-ok: #6ee7a0;
+  --color-kerb-none: #5b6f76;
+
+  /* Type */
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (1.2 minor third from 13px UI base) */
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --text-readout: 1.5rem;
+  --text-readout--line-height: 1.75rem;
+  --text-clock: 1.375rem;
+  --text-clock--line-height: 1.5rem;
+
+  /* Spacing: one gutter for every floating element's distance from the edge.
+     NB: <html> carries text-ui, so 1rem = 13px in this app; sizes below are
+     tuned to that root (e.g. dock = 8rem = 104px, its measured height + 2px). */
+  --spacing-gutter: 0.75rem;
+  --spacing-topbar: 3.5rem;
+  --spacing-dock: 8rem;
+  --spacing-panel-w: 16.5rem;
+  --spacing-kpi-w: 18.5rem;
+
+  /* Radii: panels > controls > chips */
+  --radius-panel: 1rem;
+  --radius-control: 0.5rem;
+
+  /* Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --duration-quick: 140ms;
+  --duration-panel: 320ms;
+
+  --animate-shimmer: shimmer 1.6s var(--ease-in-out-sine) infinite;
+  @keyframes shimmer {
+    0% { background-position: -160% 0; }
+    100% { background-position: 260% 0; }
+  }
+}
+
+/* Glass panel: backdrop blur, 1px translucent border, soft inner glow. */
+@utility glass {
+  background: var(--color-glass);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+    inset 0 0 24px 0 rgb(45 212 191 / 0.045),
+    0 12px 32px -12px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility glass-strong {
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-line);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+    0 12px 32px -12px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Tabular figures for every number that changes. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(148 226 236 / 0.06) 0%,
+    rgb(148 226 236 / 0.14) 50%,
+    rgb(148 226 236 / 0.06) 100%
+  );
+  background-size: 220% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 0.375rem;
+}
+
+/* shadcn/base-ui compatibility: map its variables onto the KerbIQ palette. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.625rem;
+  --background: #06121a;
+  --foreground: #e6f1f3;
+  --card: #0a1c25;
+  --card-foreground: #e6f1f3;
+  --popover: #0a1c25;
+  --popover-foreground: #e6f1f3;
+  --primary: #2dd4bf;
+  --primary-foreground: #04201c;
+  --secondary: rgb(148 226 236 / 0.08);
+  --secondary-foreground: #e6f1f3;
+  --muted: rgb(148 226 236 / 0.08);
+  --muted-foreground: #a3bcc2;
+  --accent: rgb(148 226 236 / 0.1);
+  --accent-foreground: #e6f1f3;
+  --destructive: #f4605c;
+  --border: rgb(148 226 236 / 0.14);
+  --input: rgb(148 226 236 / 0.18);
+  --ring: #2dd4bf;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html,
+  body {
+    @apply h-full overflow-hidden bg-ground font-sans text-ui text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-flow);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* MapLibre attribution restyled to sit on the dark map, still fully visible. */
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background: rgb(6 18 26 / 0.72) !important;
+  color: var(--color-ink-2) !important;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-ink) !important;
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1) hue-rotate(180deg);
+}
+/*
+ * Attribution placement, always clear of the floating UI:
+ *  - phones (< md): under the top bar (bottom edge holds the sheet + dock);
+ *  - md..xl: just above the full-width dock;
+ *  - xl+: bottom-right, confined to the results-panel column beside the dock.
+ */
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
+  border-radius: 6px;
+}
+@media (min-width: 1280px) {
+  .maplibregl-ctrl-bottom-right {
+    right: var(--spacing-gutter);
+    bottom: var(--spacing-gutter);
+  }
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    margin: 0;
+    max-width: var(--spacing-kpi-w);
+  }
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib,
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib-inner {
+    white-space: normal;
+    text-align: right;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .maplibregl-ctrl-bottom-right {
+    right: var(--spacing-gutter);
+    bottom: calc(var(--spacing-dock) + var(--spacing-gutter) * 2);
+  }
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    margin: 0;
+  }
+}
+@media (max-width: 767px) {
+  .maplibregl-ctrl-bottom-right {
+    top: calc(var(--spacing-gutter) + var(--spacing-topbar) + 0.25rem);
+    bottom: auto;
+    right: var(--spacing-gutter);
+  }
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    margin: 0;
+    max-width: calc(100vw - 2 * var(--spacing-gutter));
+  }
+}
+
+/* ── Print: Impact Report as a clean A4 document ───────────────────────── */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .report,
+  .report * {
+    color: #111 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .report .report-card,
+  .report table {
+    background: #fff !important;
+    border-color: #bbb !important;
+    break-inside: avoid;
+  }
+  .report .report-block {
+    break-inside: avoid-page;
+  }
+  .report a {
+    text-decoration: underline;
+  }
+}
+
+/* Demo Mode: element the current step talks about. */
+.demo-highlight {
+  outline: 2px solid var(--color-flow);
+  outline-offset: 4px;
+  border-radius: var(--radius-panel);
+  animation: demo-pulse 1.8s var(--ease-in-out-sine) infinite;
+}
+@keyframes demo-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(45 212 191 / 0.35); }
+  50% { box-shadow: 0 0 0 10px rgb(45 212 191 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-highlight { animation: none; }
+}
+
+/* Colour-blind-safe status palette (Okabe–Ito; validated, see lib/map/visual.ts). */
+html[data-palette="cvd"] {
+  --color-flow: #009e73;
+  --color-flow-dim: #00785a;
+  --color-ok: #56b4e9;
+  --color-stress: #f0e442;
+  --color-block: #d55e00;
+  --color-block-ink: #ff9a5c;
+  --primary: #009e73;
+  --ring: #56b4e9;
+}
+
+/* MapLibre removes the canvas focus outline; keyboard users need to see it. */
+.maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--color-flow) !important;
+  outline-offset: -3px;
+}
+
+/* Compare panes are small maps: attribution goes top-right (A/B tag is top-left, day strip bottom). */
+.compare-pane .maplibregl-ctrl-bottom-right {
+  top: 0.4rem !important;
+  bottom: auto !important;
+  right: 0.4rem !important;
+}
+.compare-pane .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+  margin: 0;
+  max-width: 55%;
+}
+.compare-pane .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib-inner {
+  white-space: normal;
+  text-align: right;
+}

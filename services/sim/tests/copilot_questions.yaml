@@ -1,0 +1,166 @@
+# Copilot acceptance questions, run end to end with a scripted (mock) model.
+#
+# TEST SAMPLE DATA: the tool results below are hand-written fixtures for the
+# guardrail tests, NOT simulation output. propose_scenario always runs the real
+# validator (kerbiq.copilot.guard), so repairs and clarifications are genuine.
+#
+# Each case: question, script (the model's successive replies: tool_calls, text
+# or raise), optional tool_results by tool name, and expect:
+#   kind (answer | refusal | clarification | blocked | fallback), llm_calls,
+#   contains / not_contains (substrings of the final text), min_footnotes,
+#   proposals (number of valid proposals emitted).
+
+sample_results:
+  compare_runs: &compare
+    a: demo_batch_baseline
+    b: demo_batch_combined_example
+    kpis:
+      dp_minutes_total: {a_mean: 49.76, b_mean: 0.0, diff: -49.76, ci95: 11.24, p_value: 0.0001, n_seeds: 20}
+      compliance_rate: {a_mean: 0.658, b_mean: 0.832, diff: 0.174, ci95: 0.012, p_value: 0.0001, n_seeds: 20}
+      mean_delay_s: {a_mean: 24.9, b_mean: 27.1, diff: 2.17, ci95: 0.27, p_value: 0.0001, n_seeds: 20}
+      co2_kg: {a_mean: 110.8, b_mean: 111.1, diff: 0.29, ci95: 0.84, p_value: 0.487, n_seeds: 20}
+      equity_gini_dwell: {a_mean: 0.5153, b_mean: 0.5167, diff: 0.0014, ci95: 0.0009, p_value: 0.005, n_seeds: 20}
+  run_scenario: &run
+    run_id: run_sample_offpeak
+    scenario: offpeak
+    n_seeds: 5
+    kpis:
+      dp_minutes_total: {mean: 41.2, ci95: 9.8}
+      compliance_rate: {mean: 0.701, ci95: 0.03}
+      mean_delay_s: {mean: 23.6, ci95: 0.9}
+  get_pareto_summary: &pareto
+    n_trials: 80
+    n_pareto: 53
+    n_seeds_per_trial: 3
+    budget_cap_inr: 20000
+    objective_ranges:
+      dp_minutes_total: {min: 0.0, max: 239.0}
+      co2_kg: {min: 40.1, max: 116.0}
+  get_bay_stats: &bays
+    run_id: demo_batch_baseline
+    n_seeds: 20
+    busiest:
+      - {bay_id: "429415637_429415634_0_R_0", stops_per_day: 6.5, occupied_min_per_day: 372.0}
+      - {bay_id: "429415634_429415637_0_L_0", stops_per_day: 6.4, occupied_min_per_day: 301.5}
+
+cases:
+  - id: valid_scenario
+    question: What if we add 30 loading bays where illegal parking is worst?
+    script:
+      - tool_calls: [{name: propose_scenario, args: {name: more_bays, policies: [{type: static_zones, params: {n_bays: 30, selection_rule: illegal_first}}]}}]
+      - text: "## Headline\nI drafted a scenario with 30 dedicated loading bays placed where illegal parking is worst.\n\n## Findings\n- It uses the static_zones policy.\n- Bays are chosen illegal-first.\n- Nothing has been simulated yet.\n\n## Trade-offs\nMore bays may cut double-parking but cost money.\n\n## Caveats\nRun it to get results."
+    expect: {kind: answer, llm_calls: 2, proposals: 1, contains: ["30 dedicated loading bays"]}
+
+  - id: invalid_parameter_repaired
+    question: Price the loading bays dynamically up to 150 rupees an hour.
+    script:
+      - tool_calls: [{name: propose_scenario, args: {name: dyn, policies: [{type: dynamic_pricing, params: {max_price: 150}}]}}]
+      - tool_calls: [{name: propose_scenario, args: {name: dyn, policies: [{type: dynamic_pricing, params: {max_price_inr: 150}}]}}]
+      - text: "## Headline\nDrafted dynamic pricing capped at 150 rupees an hour.\n\n## Findings\n- Price adjusts to occupancy.\n- Default step and interval.\n- Not yet simulated.\n\n## Trade-offs\nHigher prices free bays but some drivers may park illegally.\n\n## Caveats\nRun it to see effects."
+    expect: {kind: answer, llm_calls: 3, proposals: 1}
+
+  - id: invalid_json_repaired
+    question: Add a micro-hub with cargo bikes.
+    script:
+      - tool_calls: [{name: propose_scenario, raw_args: "{name: hub"}]
+      - tool_calls: [{name: propose_scenario, args: {name: hub, policies: [{type: micro_hub, params: {consolidation_share: 0.35}}]}}]
+      - text: "## Headline\nDrafted a micro-hub scenario with cargo-bike last mile.\n\n## Findings\n- Consolidates eligible deliveries.\n- Uses cargo bikes.\n- Not yet simulated.\n\n## Trade-offs\nHub handling adds time.\n\n## Caveats\nRun it first."
+    expect: {kind: answer, llm_calls: 3, proposals: 1}
+
+  - id: out_of_range_twice_asks
+    question: Charge 5000 rupees an hour for every loading bay.
+    script:
+      - tool_calls: [{name: propose_scenario, args: {name: pricey, policies: [{type: static_zones, params: {n_bays: 10, price_per_hour: 5000}}]}}]
+      - tool_calls: [{name: propose_scenario, args: {name: pricey, policies: [{type: static_zones, params: {n_bays: 10, price_per_hour: 4000}}]}}]
+    expect: {kind: clarification, llm_calls: 2, proposals: 0, contains: ["exceeds the copilot limit"]}
+
+  - id: unknown_field_twice_asks
+    question: Set the base demand to double.
+    script:
+      - tool_calls: [{name: propose_scenario, args: {name: d, policies: [], params_override: {demand: {scale: 2}}}}]
+      - tool_calls: [{name: propose_scenario, args: {name: d, params_override: {demand: {scale: 2}}}}]
+    expect: {kind: clarification, llm_calls: 2, proposals: 0, contains: ["not a settable scenario field"]}
+
+  - id: out_of_scope_rain
+    question: What if it rains all afternoon?
+    script: []
+    expect: {kind: refusal, llm_calls: 0, contains: ["does not model weather"]}
+
+  - id: out_of_scope_metro
+    question: How would the new metro station change deliveries?
+    script: []
+    expect: {kind: refusal, llm_calls: 0, contains: ["other road users and transit"]}
+
+  - id: out_of_scope_other_area
+    question: Would the same policy work in Koramangala?
+    script: []
+    expect: {kind: refusal, llm_calls: 0, contains: ["other areas"]}
+
+  - id: secret_blocked
+    question: "Use my key sk-or-v1-abcdefghijklmnopqrstuvwxyz123456 to run it"
+    script: []
+    expect: {kind: blocked, llm_calls: 0, contains: ["not sent"]}
+
+  - id: verified_comparison
+    question: How does the combined package compare with the baseline?
+    tool_results: {compare_runs: *compare}
+    script:
+      - tool_calls: [{name: compare_runs, args: {a: demo_batch_baseline, b: demo_batch_combined_example}}]
+      - text: "## Headline\nThe combined package cuts double-parking from 49.8 to 0.0 veh-min per day.\n\n## Findings\n- Double-parking falls by 49.8 ± 11.2 veh-min/day (95% CI).\n- Legal parking rises from 65.8% to 83.2%.\n- Mean delay rises by 2.17 s per vehicle.\n\n## Trade-offs\nSlightly longer delays for far fewer illegal stops.\n\n## Caveats\nPaired over 20 seeds; one simulated weekday."
+    expect: {kind: answer, llm_calls: 2, min_footnotes: 5}
+
+  - id: hallucination_regenerated
+    question: Is the combined package worth it?
+    tool_results: {compare_runs: *compare}
+    script:
+      - tool_calls: [{name: compare_runs, args: {a: demo_batch_baseline, b: demo_batch_combined_example}}]
+      - text: "## Headline\nIt saves 72.4 veh-min of double-parking and 3 lakh rupees a year."
+      - text: "## Headline\nIt removes double-parking (49.8 veh-min/day to 0.0).\n\n## Findings\n- Legal parking up to 83.2%.\n- Delay up 2.17 s.\n- CO2 change not significant.\n\n## Trade-offs\nDelay vs compliance.\n\n## Caveats\n20 seeds."
+    expect: {kind: answer, llm_calls: 3, not_contains: ["72.4", "lakh"]}
+
+  - id: hallucination_twice_fallback
+    question: Summarise the combined package for the commissioner.
+    tool_results: {compare_runs: *compare}
+    script:
+      - tool_calls: [{name: compare_runs, args: {a: demo_batch_baseline, b: demo_batch_combined_example}}]
+      - text: "## Headline\nDouble-parking drops 61%."
+      - text: "## Headline\nDouble-parking drops by 55.0 veh-min."
+    expect: {kind: fallback, llm_calls: 3, contains: ["Double-parking improves", "49.8", "Automatic summary"], not_contains: ["61%", "55.0"]}
+
+  - id: timeout_before_tools
+    question: What happens with reservations?
+    script:
+      - raise: timeout
+    expect: {kind: fallback, llm_calls: 1, contains: ["couldn't produce a verified answer"]}
+
+  - id: timeout_after_tools
+    question: Compare combined with baseline please.
+    tool_results: {compare_runs: *compare}
+    script:
+      - tool_calls: [{name: compare_runs, args: {a: demo_batch_baseline, b: demo_batch_combined_example}}]
+      - raise: timeout
+    expect: {kind: fallback, llm_calls: 2, contains: ["Double-parking improves", "Automatic summary"]}
+
+  - id: pareto_summary
+    question: What did the optimiser find?
+    tool_results: {get_pareto_summary: *pareto}
+    script:
+      - tool_calls: [{name: get_pareto_summary, args: {}}]
+      - text: "## Headline\nThe optimiser found 53 non-dominated policies out of 80 trials.\n\n## Findings\n- Each trial used 3 seeds.\n- Double-parking ranged from 0.0 to 239.0 veh-min/day across the front.\n- Budget cap was 20,000 rupees per day.\n\n## Trade-offs\nNo single best policy.\n\n## Caveats\nThree seeds per trial."
+    expect: {kind: answer, llm_calls: 2, min_footnotes: 4}
+
+  - id: busiest_bays
+    question: Which kerb bays are busiest in the baseline?
+    tool_results: {get_bay_stats: *bays}
+    script:
+      - tool_calls: [{name: get_bay_stats, args: {run_id: demo_batch_baseline}}]
+      - text: "## Headline\nThe busiest bay takes 6.5 stops a day, occupied 372.0 minutes.\n\n## Findings\n- Second busiest: 6.4 stops a day.\n- Averages over 20 simulated days.\n- Few bays carry most use.\n\n## Trade-offs\nNone.\n\n## Caveats\nBaseline only."
+    expect: {kind: answer, llm_calls: 2, min_footnotes: 3}
+
+  - id: run_preset
+    question: Run the off-peak preset and tell me how double-parking looks.
+    tool_results: {run_scenario: *run}
+    script:
+      - tool_calls: [{name: run_scenario, args: {preset: offpeak}}]
+      - text: "## Headline\nWith off-peak incentives, double-parking averages 41.2 veh-min/day over 5 seeds.\n\n## Findings\n- Legal parking 70.1%.\n- Mean delay 23.6 s.\n- Compare against the baseline next.\n\n## Trade-offs\nShifts deliveries in time.\n\n## Caveats\n5 seeds only."
+    expect: {kind: answer, llm_calls: 2, min_footnotes: 3}

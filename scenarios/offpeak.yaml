@@ -1,0 +1,13 @@
+name: offpeak
+description: "P5 — Off-peak incentive shifting 35% of peak deliveries into 06-09 and 16-18 windows."
+policies:
+  - type: offpeak
+    params:
+      shift_fraction: 0.35
+      discount_windows:
+        - start_s: 21600
+          end_s: 32400
+          discount_inr_per_hr: 25.0
+        - start_s: 57600
+          end_s: 64800
+          discount_inr_per_hr: 25.0

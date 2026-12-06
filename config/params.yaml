@@ -1,0 +1,317 @@
+# KerbIQ model parameters
+# Every parameter must have a source comment:
+#   SOURCE: <citation or dataset>   — empirically grounded
+#   ASSUMPTION: <rationale>         — not yet validated; flag for calibration
+#   TO VERIFY: <what to look for>   — plausible default; needs field or literature confirmation
+#
+# Mirror all parameters in docs/parameters.md.
+
+# ── Network ───────────────────────────────────────────────────────────────────
+network:
+  # Study area: Commercial Street, Shivajinagar, Bengaluru
+  # TO VERIFY: confirm exact centroid of your study polygon on a map
+  study_centre_lat: 12.9850
+  study_centre_lon: 77.6101
+  study_radius_m: 700          # ASSUMPTION — covers ~600-800 m corridor; configurable
+  crs: "EPSG:32643"            # UTM Zone 43N — appropriate for Bengaluru
+
+  # Speed imputation by highway type (km/h)
+  # ASSUMPTION — typical Bengaluru urban speeds; TO VERIFY against BBMP speed limits
+  highway_speed_kmh:
+    motorway: 80
+    trunk: 60
+    primary: 40
+    secondary: 30
+    tertiary: 25
+    tertiary_link: 20
+    residential: 20
+    unclassified: 20
+    service: 15
+    living_street: 10
+
+  # Lane imputation by highway type (number of lanes, one direction)
+  # ASSUMPTION — typical values for Indian urban roads; SOURCE: IRC SP 41-1994 guidance
+  highway_lanes_default:
+    motorway: 3
+    trunk: 2
+    primary: 2
+    secondary: 2
+    tertiary: 2
+    tertiary_link: 1
+    residential: 1
+    unclassified: 1
+    service: 1
+    living_street: 1
+
+  # Base capacity per lane per hour (veh/h/lane)
+  # ASSUMPTION — adapted from IRC SP 41 / HCM for Indian mixed-traffic conditions
+  # TO VERIFY against IRC SP 41-1994 Table 4 or local traffic counts
+  highway_base_cap_veh_h_per_lane:
+    motorway: 1800
+    trunk: 1500
+    primary: 1200
+    secondary: 900
+    tertiary: 750
+    tertiary_link: 500
+    residential: 400
+    unclassified: 500
+    service: 300
+    living_street: 200
+
+# ── Kerb ──────────────────────────────────────────────────────────────────────
+kerb:
+  bay_length_m: 6.0            # ASSUMPTION — LCV footprint (5 m) + 1 m buffer; verify on-site
+  junction_buffer_m: 15.0      # ASSUMPTION — based on IRC intersection clearance guidance
+  legal_share: 0.60            # ASSUMPTION — calibrate from field survey (observed bays)
+  excluded_highway_types:
+    - motorway
+    - trunk
+    - motorway_link
+    - trunk_link
+  allowed_classes_default:
+    - goods3w
+    - lcv
+    - mcv
+    - cargobike
+  # Minimum residual bay length to include last partial bay (m)
+  min_residual_bay_m: 1.0      # ASSUMPTION
+
+# ── Vehicles ──────────────────────────────────────────────────────────────────
+vehicles:
+  # Vehicle footprints (length × width in metres)
+  footprints:
+    handcart:
+      length_m: 1.5            # ASSUMPTION — no BIS standard; typical push-cart
+      width_m: 0.8
+    cargobike:
+      length_m: 2.5            # ASSUMPTION — electric cargo cycle; no AIS standard
+      width_m: 1.0
+    goods3w:
+      length_m: 3.5            # SOURCE: BIS IS 11948 three-wheeler goods vehicle
+      width_m: 1.4
+    lcv:
+      length_m: 5.0            # SOURCE: AIS 052 (Tata Ace category)
+      width_m: 1.9
+    mcv:
+      length_m: 7.5            # SOURCE: AIS 053 medium commercial vehicle
+      width_m: 2.3
+
+# ── Dwell times ───────────────────────────────────────────────────────────────
+dwell:
+  # Lognormal parameters for dwell time (minutes) by vehicle class
+  # ASSUMPTION — representative of Indian urban freight; TO VERIFY via field stopwatch data
+  lognormal_params:
+    handcart:  {mu: 1.5, sigma: 0.5}
+    cargobike: {mu: 2.0, sigma: 0.5}
+    goods3w:   {mu: 3.0, sigma: 0.6}
+    lcv:       {mu: 4.0, sigma: 0.6}
+    mcv:       {mu: 6.0, sigma: 0.7}
+  dwell_min_clip_min: 1        # floor: 1 minute
+  dwell_max_clip_min: 240      # ceiling: 4 hours
+
+# ── Demand ────────────────────────────────────────────────────────────────────
+demand:
+  seed: 42
+  demand_scale: 1.0            # 1.0 → ~2000-3000 deliveries/day; range 0.1-10
+
+  # Mean deliveries per POI per day by category
+  # ASSUMPTION — calibrate from field surveys or literature on Indian urban deliveries
+  delivery_rates_per_day:
+    grocery:      6
+    restaurant:   4
+    clothing:     2
+    electronics:  3
+    pharmacy:     3
+    other:        2
+
+  # Time-of-day bucket weights (06-10, 10-14, 14-18, 18-22) summing to 1.0
+  # ASSUMPTION — peaked morning and afternoon; TO VERIFY against Commercial Street activity
+  tod_profiles:
+    grocery:     [0.35, 0.25, 0.30, 0.10]
+    restaurant:  [0.20, 0.30, 0.35, 0.15]
+    clothing:    [0.15, 0.30, 0.40, 0.15]
+    electronics: [0.20, 0.30, 0.35, 0.15]
+    pharmacy:    [0.25, 0.35, 0.30, 0.10]
+    other:       [0.25, 0.25, 0.30, 0.20]
+
+  # Vehicle class share by category (must sum to 1.0 per category)
+  # ASSUMPTION — TO VERIFY from field observation; goods3w dominant in Indian urban freight
+  vehicle_class_shares:
+    grocery:
+      goods3w: 0.50
+      lcv: 0.35
+      mcv: 0.10
+      cargobike: 0.05
+    restaurant:
+      goods3w: 0.55
+      lcv: 0.30
+      mcv: 0.05
+      cargobike: 0.10
+    clothing:
+      goods3w: 0.40
+      lcv: 0.45
+      mcv: 0.15
+      cargobike: 0.00
+    default:
+      goods3w: 0.50
+      lcv: 0.35
+      mcv: 0.10
+      cargobike: 0.05
+
+# ── POI ───────────────────────────────────────────────────────────────────────
+poi:
+  # OSM tags to query
+  osm_shop_tags:
+    - supermarket
+    - convenience
+    - clothes
+    - electronics
+    - pharmacy
+    - general
+    - wholesale
+    - hardware
+    - furniture
+    - mobile_phone
+  osm_amenity_tags:
+    - restaurant
+    - cafe
+    - fast_food
+  # Map OSM tag value → delivery category
+  tag_to_category:
+    supermarket: grocery
+    convenience: grocery
+    wholesale:   grocery
+    general:     grocery
+    hardware:    other
+    furniture:   other
+    restaurant:  restaurant
+    cafe:        restaurant
+    fast_food:   restaurant
+    clothes:     clothing
+    electronics: electronics
+    mobile_phone: electronics
+    pharmacy:    pharmacy
+
+# ── Engine ────────────────────────────────────────────────────────────────────
+engine:
+  sim_start_s: 21600            # 06:00
+  sim_end_s: 79200              # 22:00 — must cover the demand window (demand.tod_profiles buckets run 06-22); was 18:00, see DECISIONS 2026-12-01
+  state_refresh_s: 10           # global state refresh cadence
+  enforcement_tick_s: 60        # per-edge enforcement check cadence
+  timeseries_bin_s: 300         # 5-minute bins for timeseries.parquet
+  ema_tau_s: 300                # EMA window for edge flow estimator
+  routing_cache_bucket_s: 10    # time bucket for routing cache
+  edge_speed_sample_s: 60       # OUTPUT ONLY: cadence for per-edge speed-ratio samples (replay map); no effect on dynamics
+
+# ── Parking choice ────────────────────────────────────────────────────────────
+choice:
+  # Multinomial logit coefficients for bay selection
+  # ASSUMPTION — to be calibrated; initial values from Indian parking literature
+  walk_time_coeff: -0.05        # ASSUMPTION — disutility per second of walking
+  price_coeff: -0.10            # ASSUMPTION — disutility per INR
+  occupancy_coeff: -1.5         # ASSUMPTION — disutility when bay is near capacity
+  walk_radius_m: 150            # ASSUMPTION — typical urban delivery walk radius
+  patience_s: 180               # ASSUMPTION — 3 min cruise before fallback
+  cruise_speed_kmh: 10          # ASSUMPTION — slow searching speed
+  walk_speed_m_s: 1.3           # Fruin (1971) / HCM pedestrian walking speed ~1.2-1.4 m/s; ASSUMPTION for a driver carrying goods
+  cruise_wait_step_s: 60        # ASSUMPTION — expected extra wait added per failed search retry in the cruise utility
+  wait_coeff: -0.02             # ASSUMPTION — disutility per expected wait second
+  double_park_coeff: -0.5       # ASSUMPTION — fixed double-park disutility
+  footpath_park_coeff: -2.0     # ASSUMPTION — fixed footpath disutility
+  max_search_retries: 3         # ASSUMPTION — retries before forced fallback
+
+# ── Congestion ────────────────────────────────────────────────────────────────
+congestion:
+  # BPR function: travel_time = t0 * (1 + alpha*(v/c)^beta)
+  # SOURCE: Bureau of Public Roads (1964), standard default values
+  bpr_alpha: 0.15
+  bpr_beta: 4.0
+  blockage_cap: 0.9             # ASSUMPTION — never let a single edge drop below 10% capacity
+  # Fraction of lane capacity lost per double-parked vehicle by class
+  # ASSUMPTION — derived from HCM lane-width obstruction factors; TO VERIFY
+  double_park_blockage_factor:
+    handcart:  0.10
+    cargobike: 0.15
+    goods3w:   0.25
+    lcv:       0.35
+    mcv:       0.50
+  # Background flow profile — fraction of c_base active per TOD bucket (06-10, 10-14, 14-18, 18-22)
+  # ASSUMPTION — TO VERIFY from BBMP traffic counts. 18-22 assumed equal to the 14-18 evening build-up (no count data)
+  background_flow_tod: [0.35, 0.25, 0.40, 0.40]
+  # Reference free-flow speed for the delay KPI (delay = en-route time − distance / this speed)
+  # ASSUMPTION — posted/typical speed on the corridor's tertiary/secondary roads (matches highway_speed_kmh tertiary)
+  delay_reference_speed_kmh: 25
+
+# ── Enforcement ───────────────────────────────────────────────────────────────
+enforcement:
+  # Probability of a double-parked vehicle receiving a challan per minute of exposure
+  # ASSUMPTION — BBMP enforcement is sparse; TO VERIFY from BBMP challan records
+  fine_probability_per_min: 0.005
+  # Fine amount in INR (Motor Vehicles Act 2019 amended schedule)
+  # SOURCE: Motor Vehicles (Amendment) Act 2019, Section 177A — parking violation
+  # TO VERIFY: current BBMP / Karnataka enforcement schedule
+  fine_amount_inr: 500
+  detection_radius_m: 100.0    # ASSUMPTION — patrol visual detection range along corridor
+  patrol_speed_kmh: 15.0       # ASSUMPTION — urban traffic-enforcement patrol speed
+  force_depart_on_fine: false  # ASSUMPTION — baseline issues challan without immediate tow
+  intensity_scale: 1.0         # ASSUMPTION — scenario multiplier for enforcement effort
+
+# ── Emissions ─────────────────────────────────────────────────────────────────
+emissions:
+  # CO₂-equivalent grams per km by vehicle class (laden, BS-VI)
+  # SOURCE: ARAI Emission Factor Development for Indian Vehicles (2023 update)
+  # TO VERIFY: exact ARAI/CPCB document for current BS-VI factors
+  co2_g_per_km:
+    handcart:  0.0             # zero-emission
+    cargobike: 0.0             # electric zero-emission (assume electric)
+    goods3w:   120.0           # ASSUMPTION — CNG/petrol goods3w BS-VI
+    lcv:       185.0           # ASSUMPTION — diesel LCV BS-VI (Tata Ace class)
+    mcv:       280.0           # ASSUMPTION — diesel MCV BS-VI
+  # CO₂-equivalent grams per minute while idling
+  # ASSUMPTION — derived from ARAI idling test data; TO VERIFY
+  idling_co2_g_per_min:
+    handcart:  0.0
+    cargobike: 0.0
+    goods3w:   2.5
+    lcv:       4.0
+    mcv:       6.5
+
+# ── Economics ─────────────────────────────────────────────────────────────────
+economics:
+  # Driver value of time (INR/hour)
+  # ASSUMPTION — derived from Indian urban freight wage data; TO VERIFY
+  # Typical range for delivery drivers in Bengaluru: INR 150-400/hr
+  driver_vot_inr_per_hr: 200.0
+  # Kerb pricing tick — baseline is free
+  default_price_inr_per_15min: 0
+  # Cost-of-inaction counter (UI only; not used by the simulation dynamics)
+  fuel_price_inr_per_l: 90.0   # ASSUMPTION — approx. Bengaluru diesel retail price, INR/L; TO VERIFY at time of use
+  # Programme costs (INR/day, amortised). Previously hard-coded in optimise/study.py; values unchanged.
+  programme_costs:
+    static_bay_inr_per_day: 200          # ASSUMPTION — signage/marking per dedicated loading bay
+    flex_bay_inr_per_day: 60             # ASSUMPTION — 1500/day for a 25-bay flex programme
+    reservation_system_inr_per_day: 1000 # ASSUMPTION — booking platform operation
+    micro_hub_inr_per_day_full_share: 8000  # ASSUMPTION — hub + cargo-bike fleet at 100% consolidation (scales with share)
+    enforcement_inr_per_day_per_intensity: 2000  # ASSUMPTION — patrol staffing per unit of enforcement intensity (1.0 = today)
+  co2_kg_per_litre_fuel: 2.68  # IPCC 2006 / ARAI diesel combustion factor (kg CO2 per litre); mixed CNG/petrol fleet is an ASSUMPTION
+
+# ── AI Policy Copilot (Phase 7). Not model parameters: they govern the assistant only. ──
+copilot:
+  default_run_seeds: 5           # brief requirement: run_scenario uses 5 seeds by default
+  max_tool_rounds: 6             # ASSUMPTION — tool-call turns per question before the loop stops
+  request_timeout_s: 120         # ASSUMPTION — one LLM request; free-tier endpoints measured 30–110 s on 2026-12-06
+  run_timeout_s: 900             # ASSUMPTION — waiting for a 5-seed run (each seed < 60 s per CLAUDE.md target; 2 pool workers)
+  max_tokens: 2048               # ASSUMPTION — brief length cap per reply
+  temperature: 0.2               # ASSUMPTION — low sampling temperature for consistent scenarios
+  rate_limit_requests: 10        # ASSUMPTION — copilot requests per client per window
+  rate_limit_window_s: 60
+  verifier_rel_tol: 0.001        # ASSUMPTION — relative slack on top of the text's own rounding (float noise only; 0.5% let 49.6 match 49.76)
+  # Copilot-only caps on values the schema leaves open-ended. Outside these the
+  # model is uncalibrated, so the copilot asks instead of proposing.
+  limits:
+    max_price_inr_per_hr: 200    # ASSUMPTION — ~2.5x the dynamic-pricing preset ceiling (80 INR/h)
+    max_fine_inr: 5000           # ASSUMPTION — 5x the combined preset fine (1000 INR)
+    max_bays_per_policy: 200     # ASSUMPTION — ~4% of the 4,580 legal bays; larger programmes untested
+    max_enforcement_intensity: 5.0  # ASSUMPTION — optimiser search range tops out at 4.0
+    max_patrol_units: 10         # ASSUMPTION
+    max_fee_inr: 500             # ASSUMPTION — booking fee, overstay penalty, hub cost per delivery

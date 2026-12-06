@@ -1,0 +1,23 @@
+# One-command demo:  docker compose up --build   → http://localhost:3000
+services:
+  api:
+    build: { context: ., dockerfile: services/sim/Dockerfile }
+    image: kerbiq-api
+    ports: ["8000:8000"]
+    volumes: ["runs:/app/runs"]   # run outputs + the unpacked demo snapshot persist here
+    env_file:
+      - path: .env               # optional: KERBIQ_COPILOT_* for the live Copilot
+        required: false
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "http://localhost:8000" }
+    image: kerbiq-web
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+volumes:
+  runs:

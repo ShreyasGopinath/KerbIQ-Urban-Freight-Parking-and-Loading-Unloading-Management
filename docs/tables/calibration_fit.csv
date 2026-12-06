@@ -1,0 +1,4 @@
+metric,source,target,baseline,calibrated
+illegal_stop_share,literature_targets,0.35,0.16293929712460065,0.3434504792332268
+corridor_speed_kmh,literature_targets,20.0,20.45619525294313,20.463470993054823
+dp_minutes_total,diagnostic,,17.635833333333295,93.78916666666674

@@ -1,0 +1,4 @@
+name: baseline
+description: "P0 — free kerb, sparse enforcement. Reference scenario."
+policy: baseline
+params_override: {}

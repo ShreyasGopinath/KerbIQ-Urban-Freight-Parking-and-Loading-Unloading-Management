@@ -1,0 +1,17 @@
+name: flex_zones
+description: "P2 — 40 flex bays: all freight 06:00-11:00, light/zero-emission only + priced 11:00-18:00."
+policies:
+  - type: flex_zones
+    params:
+      n_bays: 40
+      windows:
+        - start_s: 21600
+          end_s: 39600
+          allowed_classes: [goods3w, lcv, mcv, cargobike]
+          price_per_hour: 0.0
+          active: true
+        - start_s: 39600
+          end_s: 64800
+          allowed_classes: [cargobike, handcart, goods3w]
+          price_per_hour: 20.0
+          active: true

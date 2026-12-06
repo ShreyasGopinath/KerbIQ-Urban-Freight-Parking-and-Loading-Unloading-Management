@@ -1,0 +1,3341 @@
+{
+  "components": {
+    "schemas": {
+      "AblationResponse": {
+        "properties": {
+          "baseline": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Baseline",
+            "type": "object"
+          },
+          "components": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "full": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Full",
+            "type": "object"
+          },
+          "kpis": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "shapley": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "description": "kpi -> component -> contribution",
+            "title": "Shapley",
+            "type": "object"
+          },
+          "subsets": {
+            "items": {
+              "$ref": "#/components/schemas/AblationSubset"
+            },
+            "title": "Subsets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenario",
+          "components",
+          "kpis",
+          "seeds",
+          "subsets",
+          "shapley",
+          "baseline",
+          "full"
+        ],
+        "title": "AblationResponse",
+        "type": "object"
+      },
+      "AblationSubset": {
+        "properties": {
+          "means": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Means",
+            "type": "object"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "members",
+          "means"
+        ],
+        "title": "AblationSubset",
+        "type": "object"
+      },
+      "BayFeature": {
+        "properties": {
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineStringGeometry"
+              },
+              {
+                "$ref": "#/components/schemas/MultiLineStringGeometry"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/BayProperties"
+          },
+          "type": {
+            "const": "Feature",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "properties",
+          "geometry"
+        ],
+        "title": "BayFeature",
+        "type": "object"
+      },
+      "BayOccupancyIntervals": {
+        "description": "Columnar legal-bay occupancy intervals: row i = one vehicle in one bay.",
+        "properties": {
+          "bay_id": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Bay Id",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "sim_end_s": {
+            "title": "Sim End S",
+            "type": "number"
+          },
+          "sim_start_s": {
+            "title": "Sim Start S",
+            "type": "number"
+          },
+          "t_end": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T End",
+            "type": "array"
+          },
+          "t_start": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T Start",
+            "type": "array"
+          },
+          "vehicle_id": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Vehicle Id",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "sim_start_s",
+          "sim_end_s",
+          "bay_id",
+          "vehicle_id",
+          "t_start",
+          "t_end"
+        ],
+        "title": "BayOccupancyIntervals",
+        "type": "object"
+      },
+      "BayOccupancyResponse": {
+        "properties": {
+          "bay_id": {
+            "title": "Bay Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "bay_id",
+          "series"
+        ],
+        "title": "BayOccupancyResponse",
+        "type": "object"
+      },
+      "BayProfileResponse": {
+        "description": "One bay across a run's seeds (seed = one simulated day).",
+        "properties": {
+          "bay_id": {
+            "title": "Bay Id",
+            "type": "string"
+          },
+          "capacity": {
+            "description": "Max vehicles at once (largest single-class capacity)",
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "class_minutes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Occupied minutes by vehicle class, mean per day",
+            "title": "Class Minutes",
+            "type": "object"
+          },
+          "class_stops": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Stops by vehicle class, mean per day",
+            "title": "Class Stops",
+            "type": "object"
+          },
+          "edge": {
+            "description": "Street link (u, v, key) the bay is on",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Edge",
+            "type": "array"
+          },
+          "heatmap": {
+            "description": "Occupied minutes, rows = seeds, cols = hours",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Heatmap",
+            "type": "array"
+          },
+          "hours": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "illegal_minutes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Double-parked / footpath minutes on this bay's link, mean per day",
+            "title": "Illegal Minutes",
+            "type": "object"
+          },
+          "legal": {
+            "title": "Legal",
+            "type": "boolean"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "revenue_inr": {
+            "description": "Kerb revenue from this bay, mean per day",
+            "title": "Revenue Inr",
+            "type": "number"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "timeline": {
+            "description": "Stops in this bay on the first seed (the replay)",
+            "items": {
+              "$ref": "#/components/schemas/BayStop"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "bay_id",
+          "legal",
+          "length_m",
+          "capacity",
+          "edge",
+          "seeds",
+          "timeline",
+          "class_minutes",
+          "class_stops",
+          "illegal_minutes",
+          "revenue_inr",
+          "hours",
+          "heatmap"
+        ],
+        "title": "BayProfileResponse",
+        "type": "object"
+      },
+      "BayProperties": {
+        "description": "Kerb bay attributes. ``cap_<class>`` = max simultaneous vehicles of that class.",
+        "properties": {
+          "allowed_classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Classes",
+            "type": "array"
+          },
+          "bay_id": {
+            "title": "Bay Id",
+            "type": "string"
+          },
+          "cap_cargobike": {
+            "default": 0,
+            "title": "Cap Cargobike",
+            "type": "integer"
+          },
+          "cap_goods3w": {
+            "default": 0,
+            "title": "Cap Goods3W",
+            "type": "integer"
+          },
+          "cap_handcart": {
+            "default": 0,
+            "title": "Cap Handcart",
+            "type": "integer"
+          },
+          "cap_lcv": {
+            "default": 0,
+            "title": "Cap Lcv",
+            "type": "integer"
+          },
+          "cap_mcv": {
+            "default": 0,
+            "title": "Cap Mcv",
+            "type": "integer"
+          },
+          "edge_key": {
+            "title": "Edge Key",
+            "type": "integer"
+          },
+          "edge_u": {
+            "title": "Edge U",
+            "type": "integer"
+          },
+          "edge_v": {
+            "title": "Edge V",
+            "type": "integer"
+          },
+          "legal_flag": {
+            "description": "1 = legal loading kerb, 0 = no-stopping kerb",
+            "title": "Legal Flag",
+            "type": "integer"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "price_per_hour": {
+            "description": "INR per hour",
+            "title": "Price Per Hour",
+            "type": "number"
+          },
+          "schedule": {
+            "title": "Schedule",
+            "type": "string"
+          },
+          "side": {
+            "title": "Side",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bay_id",
+          "edge_u",
+          "edge_v",
+          "edge_key",
+          "side",
+          "length_m",
+          "legal_flag",
+          "allowed_classes",
+          "schedule",
+          "price_per_hour"
+        ],
+        "title": "BayProperties",
+        "type": "object"
+      },
+      "BayStop": {
+        "properties": {
+          "price_per_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per Hour"
+          },
+          "t_end": {
+            "title": "T End",
+            "type": "number"
+          },
+          "t_start": {
+            "title": "T Start",
+            "type": "number"
+          },
+          "vehicle_class": {
+            "title": "Vehicle Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "t_start",
+          "t_end",
+          "vehicle_class"
+        ],
+        "title": "BayStop",
+        "type": "object"
+      },
+      "BusiestBaysResponse": {
+        "properties": {
+          "bays": {
+            "items": {
+              "$ref": "#/components/schemas/BusyBay"
+            },
+            "title": "Bays",
+            "type": "array"
+          },
+          "n_seeds": {
+            "title": "N Seeds",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "n_seeds",
+          "bays"
+        ],
+        "title": "BusiestBaysResponse",
+        "type": "object"
+      },
+      "BusyBay": {
+        "properties": {
+          "bay_id": {
+            "title": "Bay Id",
+            "type": "string"
+          },
+          "occupied_min_per_day": {
+            "title": "Occupied Min Per Day",
+            "type": "number"
+          },
+          "stops_per_day": {
+            "title": "Stops Per Day",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bay_id",
+          "stops_per_day",
+          "occupied_min_per_day"
+        ],
+        "title": "BusyBay",
+        "type": "object"
+      },
+      "CompactVehicleTrajectory": {
+        "description": "One vehicle's path: points at edge entries and at arrival (state per point).\n\n``x``/``y`` are EPSG:32643 metres; ``lon``/``lat`` the same points in WGS84.\n``state`` follows engine.vehicle.VehicleState (1 en route, 2 searching).",
+        "properties": {
+          "lat": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Lat",
+            "type": "array"
+          },
+          "lon": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Lon",
+            "type": "array"
+          },
+          "poi_id": {
+            "title": "Poi Id",
+            "type": "string"
+          },
+          "state": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "State",
+            "type": "array"
+          },
+          "t_s": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T S",
+            "type": "array"
+          },
+          "vehicle_class": {
+            "title": "Vehicle Class",
+            "type": "string"
+          },
+          "vehicle_id": {
+            "title": "Vehicle Id",
+            "type": "integer"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "vehicle_id",
+          "vehicle_class",
+          "poi_id",
+          "t_s",
+          "x",
+          "y",
+          "lon",
+          "lat",
+          "state"
+        ],
+        "title": "CompactVehicleTrajectory",
+        "type": "object"
+      },
+      "CompareKpi": {
+        "properties": {
+          "a_mean": {
+            "title": "A Mean",
+            "type": "number"
+          },
+          "b_mean": {
+            "title": "B Mean",
+            "type": "number"
+          },
+          "ci95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Half-width of the 95% CI of the diff",
+            "title": "Ci95"
+          },
+          "diff": {
+            "description": "b - a",
+            "title": "Diff",
+            "type": "number"
+          },
+          "method": {
+            "enum": [
+              "paired",
+              "welch",
+              "single"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          }
+        },
+        "required": [
+          "a_mean",
+          "b_mean",
+          "diff",
+          "n",
+          "method"
+        ],
+        "title": "CompareKpi",
+        "type": "object"
+      },
+      "CompareResponse": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "kpis": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CompareKpi"
+            },
+            "title": "Kpis",
+            "type": "object"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "kpis"
+        ],
+        "title": "CompareResponse",
+        "type": "object"
+      },
+      "DemoBundleResponse": {
+        "description": "Precomputed demo runs (``scripts/precompute_demo.py``).",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "default_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Run Id"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunRecord"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "DemoBundleResponse",
+        "type": "object"
+      },
+      "DocResponse": {
+        "properties": {
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "markdown"
+        ],
+        "title": "DocResponse",
+        "type": "object"
+      },
+      "EconomicsResponse": {
+        "description": "Inputs to the cost-of-inaction counter (config/params.yaml economics).",
+        "properties": {
+          "co2_kg_per_litre_fuel": {
+            "title": "Co2 Kg Per Litre Fuel",
+            "type": "number"
+          },
+          "driver_vot_inr_per_hr": {
+            "title": "Driver Vot Inr Per Hr",
+            "type": "number"
+          },
+          "fuel_price_inr_per_l": {
+            "title": "Fuel Price Inr Per L",
+            "type": "number"
+          }
+        },
+        "required": [
+          "driver_vot_inr_per_hr",
+          "fuel_price_inr_per_l",
+          "co2_kg_per_litre_fuel"
+        ],
+        "title": "EconomicsResponse",
+        "type": "object"
+      },
+      "EdgeFeature": {
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/LineStringGeometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/EdgeProperties"
+          },
+          "type": {
+            "const": "Feature",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "properties",
+          "geometry"
+        ],
+        "title": "EdgeFeature",
+        "type": "object"
+      },
+      "EdgeProperties": {
+        "description": "Road link attributes (OSMnx edge keyed by u, v, key).",
+        "properties": {
+          "capacity_veh_h": {
+            "description": "Base capacity, veh/h",
+            "title": "Capacity Veh H",
+            "type": "number"
+          },
+          "highway": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Highway"
+          },
+          "key": {
+            "title": "Key",
+            "type": "integer"
+          },
+          "lanes_int": {
+            "title": "Lanes Int",
+            "type": "integer"
+          },
+          "length": {
+            "description": "Edge length, metres",
+            "title": "Length",
+            "type": "number"
+          },
+          "oneway": {
+            "title": "Oneway",
+            "type": "boolean"
+          },
+          "speed_kmh": {
+            "description": "Free-flow speed, km/h",
+            "title": "Speed Kmh",
+            "type": "number"
+          },
+          "u": {
+            "title": "U",
+            "type": "integer"
+          },
+          "v": {
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "u",
+          "v",
+          "key",
+          "highway",
+          "length",
+          "speed_kmh",
+          "lanes_int",
+          "capacity_veh_h",
+          "oneway"
+        ],
+        "title": "EdgeProperties",
+        "type": "object"
+      },
+      "EdgeSpeedSeries": {
+        "properties": {
+          "flow": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Modelled flow per bin, veh/h (background + simulated); None for older runs",
+            "title": "Flow"
+          },
+          "key": {
+            "title": "Key",
+            "type": "integer"
+          },
+          "ratio": {
+            "description": "Free-flow / BPR travel time per bin",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Ratio",
+            "type": "array"
+          },
+          "u": {
+            "title": "U",
+            "type": "integer"
+          },
+          "v": {
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "u",
+          "v",
+          "key",
+          "ratio"
+        ],
+        "title": "EdgeSpeedSeries",
+        "type": "object"
+      },
+      "EdgeSpeedsResponse": {
+        "properties": {
+          "bin_s": {
+            "title": "Bin S",
+            "type": "number"
+          },
+          "bin_start_s": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bin Start S",
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeSpeedSeries"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "bin_start_s",
+          "bin_s",
+          "edges"
+        ],
+        "title": "EdgeSpeedsResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "default": "0.1.0",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "ImpactMetric": {
+        "properties": {
+          "a_mean": {
+            "title": "A Mean",
+            "type": "number"
+          },
+          "b_mean": {
+            "title": "B Mean",
+            "type": "number"
+          },
+          "ci95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci95"
+          },
+          "effect": {
+            "description": "Signed so that positive is good (b improves on a)",
+            "title": "Effect",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          }
+        },
+        "required": [
+          "a_mean",
+          "b_mean",
+          "effect",
+          "n"
+        ],
+        "title": "ImpactMetric",
+        "type": "object"
+      },
+      "ImpactResponse": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "cards": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Cards",
+            "type": "object"
+          },
+          "costs": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "description": "Programme cost breakdown per run, INR/day",
+            "title": "Costs",
+            "type": "object"
+          },
+          "economics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Economics",
+            "type": "object"
+          },
+          "method": {
+            "enum": [
+              "paired",
+              "welch",
+              "single"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ImpactMetric"
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "n_seeds": {
+            "title": "N Seeds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "method",
+          "n_seeds",
+          "metrics",
+          "costs",
+          "cards",
+          "economics"
+        ],
+        "title": "ImpactResponse",
+        "type": "object"
+      },
+      "KerbResponse": {
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/BayFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "scenario_policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Policy"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "title": "KerbResponse",
+        "type": "object"
+      },
+      "KpiStat": {
+        "properties": {
+          "ci95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Half-width of the 95% CI of the mean (t)",
+            "title": "Ci95"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "sd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sd"
+          }
+        },
+        "required": [
+          "mean",
+          "n"
+        ],
+        "title": "KpiStat",
+        "type": "object"
+      },
+      "LineStringGeometry": {
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "LineString",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "LineStringGeometry",
+        "type": "object"
+      },
+      "MultiLineStringGeometry": {
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "MultiLineString",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "MultiLineStringGeometry",
+        "type": "object"
+      },
+      "NetworkResponse": {
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "title": "NetworkResponse",
+        "type": "object"
+      },
+      "OptimizeCreateRequest": {
+        "properties": {
+          "budget_cap_inr": {
+            "default": 15000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Budget Cap Inr",
+            "type": "number"
+          },
+          "n_seeds": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 3.0,
+            "title": "N Seeds",
+            "type": "integer"
+          },
+          "n_trials": {
+            "default": 60,
+            "maximum": 500.0,
+            "minimum": 5.0,
+            "title": "N Trials",
+            "type": "integer"
+          },
+          "sampler_seed": {
+            "default": 42,
+            "title": "Sampler Seed",
+            "type": "integer"
+          },
+          "study_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Name"
+          }
+        },
+        "title": "OptimizeCreateRequest",
+        "type": "object"
+      },
+      "OptimizeCreateResponse": {
+        "properties": {
+          "opt_id": {
+            "title": "Opt Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opt_id",
+          "status"
+        ],
+        "title": "OptimizeCreateResponse",
+        "type": "object"
+      },
+      "OptimizeStatusResponse": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "n_trials_done": {
+            "title": "N Trials Done",
+            "type": "integer"
+          },
+          "n_trials_total": {
+            "title": "N Trials Total",
+            "type": "integer"
+          },
+          "opt_id": {
+            "title": "Opt Id",
+            "type": "string"
+          },
+          "pareto_front": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Pareto Front",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opt_id",
+          "status",
+          "n_trials_total",
+          "n_trials_done"
+        ],
+        "title": "OptimizeStatusResponse",
+        "type": "object"
+      },
+      "ParetoResponse": {
+        "properties": {
+          "budget_cap_inr": {
+            "title": "Budget Cap Inr",
+            "type": "number"
+          },
+          "n_seeds": {
+            "title": "N Seeds",
+            "type": "integer"
+          },
+          "n_trials": {
+            "title": "N Trials",
+            "type": "integer"
+          },
+          "study_name": {
+            "title": "Study Name",
+            "type": "string"
+          },
+          "trials": {
+            "description": "All completed trials in the order they ran",
+            "items": {
+              "$ref": "#/components/schemas/ParetoTrial"
+            },
+            "title": "Trials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "study_name",
+          "n_trials",
+          "n_seeds",
+          "budget_cap_inr",
+          "trials"
+        ],
+        "title": "ParetoResponse",
+        "type": "object"
+      },
+      "ParetoTrial": {
+        "properties": {
+          "compliance_rate": {
+            "title": "Compliance Rate",
+            "type": "number"
+          },
+          "feasible": {
+            "title": "Feasible",
+            "type": "boolean"
+          },
+          "objectives": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Objectives",
+            "type": "object"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "pareto": {
+            "title": "Pareto",
+            "type": "boolean"
+          },
+          "replay_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replay Run Id"
+          },
+          "revenue_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Inr"
+          },
+          "scenario_yaml": {
+            "title": "Scenario Yaml",
+            "type": "string"
+          },
+          "total_cost_inr": {
+            "title": "Total Cost Inr",
+            "type": "number"
+          },
+          "trial": {
+            "title": "Trial",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trial",
+          "pareto",
+          "feasible",
+          "objectives",
+          "compliance_rate",
+          "total_cost_inr",
+          "params",
+          "scenario_yaml"
+        ],
+        "title": "ParetoTrial",
+        "type": "object"
+      },
+      "PoiFeature": {
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/PointGeometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/PoiProperties"
+          },
+          "type": {
+            "const": "Feature",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "properties",
+          "geometry"
+        ],
+        "title": "PoiFeature",
+        "type": "object"
+      },
+      "PoiProperties": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "delivery_rate_per_day": {
+            "description": "Expected deliveries per day (demand model)",
+            "title": "Delivery Rate Per Day",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "poi_id": {
+            "title": "Poi Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "poi_id",
+          "name",
+          "category",
+          "delivery_rate_per_day"
+        ],
+        "title": "PoiProperties",
+        "type": "object"
+      },
+      "PointGeometry": {
+        "properties": {
+          "coordinates": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Point",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "PointGeometry",
+        "type": "object"
+      },
+      "PoisResponse": {
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/PoiFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "title": "PoisResponse",
+        "type": "object"
+      },
+      "RunCreateRequest": {
+        "properties": {
+          "scenario": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Scenario as JSON (builder)",
+            "title": "Scenario"
+          },
+          "scenario_name": {
+            "default": "baseline",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Scenario Name",
+            "type": "string"
+          },
+          "scenario_yaml": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Yaml"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Seeds",
+            "type": "array"
+          }
+        },
+        "title": "RunCreateRequest",
+        "type": "object"
+      },
+      "RunCreateResponse": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status"
+        ],
+        "title": "RunCreateResponse",
+        "type": "object"
+      },
+      "RunDetailResponse": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "kpis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunKpis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_seeds_done": {
+            "default": 0,
+            "title": "N Seeds Done",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scenario_card": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Card"
+          },
+          "scenario_name": {
+            "title": "Scenario Name",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "scenario_name",
+          "status",
+          "seeds"
+        ],
+        "title": "RunDetailResponse",
+        "type": "object"
+      },
+      "RunKpis": {
+        "additionalProperties": true,
+        "description": "Run-level KPIs (``kpis.json``). Fields absent in older runs are None.",
+        "properties": {
+          "co2_kg": {
+            "title": "Co2 Kg",
+            "type": "number"
+          },
+          "compliance_rate": {
+            "title": "Compliance Rate",
+            "type": "number"
+          },
+          "corridor_speed_by_hour": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Corridor Speed By Hour",
+            "type": "object"
+          },
+          "corridor_speed_kmh": {
+            "title": "Corridor Speed Kmh",
+            "type": "number"
+          },
+          "dp_minutes_by_edge": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Dp Minutes By Edge",
+            "type": "object"
+          },
+          "dp_minutes_total": {
+            "title": "Dp Minutes Total",
+            "type": "number"
+          },
+          "equity_gini_dwell": {
+            "title": "Equity Gini Dwell",
+            "type": "number"
+          },
+          "fines_inr": {
+            "title": "Fines Inr",
+            "type": "number"
+          },
+          "hub_cost_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hub Cost Inr"
+          },
+          "mean_delay_s": {
+            "title": "Mean Delay S",
+            "type": "number"
+          },
+          "mean_search_s": {
+            "title": "Mean Search S",
+            "type": "number"
+          },
+          "mean_utilisation": {
+            "title": "Mean Utilisation",
+            "type": "number"
+          },
+          "median_search_s": {
+            "title": "Median Search S",
+            "type": "number"
+          },
+          "n_vehicles_in_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Deliveries dispatched inside the simulated window (runs from 2026-12-01)",
+            "title": "N Vehicles In Window"
+          },
+          "n_vehicles_scheduled": {
+            "title": "N Vehicles Scheduled",
+            "type": "integer"
+          },
+          "n_vehicles_served": {
+            "title": "N Vehicles Served",
+            "type": "integer"
+          },
+          "overstay_penalties_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overstay Penalties Inr"
+          },
+          "revenue_inr": {
+            "title": "Revenue Inr",
+            "type": "number"
+          },
+          "utilisation_by_hour": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Utilisation By Hour",
+            "type": "object"
+          },
+          "veh_hours_lost": {
+            "title": "Veh Hours Lost",
+            "type": "number"
+          }
+        },
+        "required": [
+          "co2_kg",
+          "compliance_rate",
+          "corridor_speed_kmh",
+          "corridor_speed_by_hour",
+          "dp_minutes_total",
+          "dp_minutes_by_edge",
+          "equity_gini_dwell",
+          "fines_inr",
+          "mean_delay_s",
+          "mean_search_s",
+          "median_search_s",
+          "mean_utilisation",
+          "utilisation_by_hour",
+          "n_vehicles_scheduled",
+          "n_vehicles_served",
+          "revenue_inr",
+          "veh_hours_lost"
+        ],
+        "title": "RunKpis",
+        "type": "object"
+      },
+      "RunRecord": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scenario_name": {
+            "title": "Scenario Name",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "scenario_name",
+          "status",
+          "seeds",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RunRecord",
+        "type": "object"
+      },
+      "RunSummaryResponse": {
+        "description": "KPIs of a run aggregated over its completed seeds.",
+        "properties": {
+          "kpis": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/KpiStat"
+            },
+            "title": "Kpis",
+            "type": "object"
+          },
+          "n_seeds_done": {
+            "title": "N Seeds Done",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scenario_card": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Card"
+          },
+          "scenario_name": {
+            "title": "Scenario Name",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "scenario_name",
+          "status",
+          "seeds",
+          "n_seeds_done",
+          "kpis"
+        ],
+        "title": "RunSummaryResponse",
+        "type": "object"
+      },
+      "ScenarioSummary": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "policies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Policies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ScenarioSummary",
+        "type": "object"
+      },
+      "ScenarioValidateRequest": {
+        "properties": {
+          "scenario": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          },
+          "yaml_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yaml Text"
+          }
+        },
+        "title": "ScenarioValidateRequest",
+        "type": "object"
+      },
+      "ScenarioValidateResponse": {
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ],
+        "title": "ScenarioValidateResponse",
+        "type": "object"
+      },
+      "ScenariosListResponse": {
+        "properties": {
+          "json_schema": {
+            "additionalProperties": true,
+            "title": "Json Schema",
+            "type": "object"
+          },
+          "policy_schemas": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "description": "JSON schema of each policy's params, by policy type",
+            "title": "Policy Schemas",
+            "type": "object"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSummary"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenarios",
+          "json_schema"
+        ],
+        "title": "ScenariosListResponse",
+        "type": "object"
+      },
+      "StopsResponse": {
+        "description": "Columnar kerbside stops of a run; row i = one vehicle stopped once.",
+        "properties": {
+          "lat": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Lat",
+            "type": "array"
+          },
+          "lon": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Lon",
+            "type": "array"
+          },
+          "mode": {
+            "items": {
+              "enum": [
+                "legal",
+                "double",
+                "footpath"
+              ],
+              "type": "string"
+            },
+            "title": "Mode",
+            "type": "array"
+          },
+          "n_unlocated": {
+            "description": "Stops without a recorded location (omitted)",
+            "title": "N Unlocated",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "t_end": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T End",
+            "type": "array"
+          },
+          "t_start": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T Start",
+            "type": "array"
+          },
+          "vehicle_class": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vehicle Class",
+            "type": "array"
+          },
+          "vehicle_id": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Vehicle Id",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "vehicle_id",
+          "vehicle_class",
+          "mode",
+          "t_start",
+          "t_end",
+          "lon",
+          "lat",
+          "n_unlocated"
+        ],
+        "title": "StopsResponse",
+        "type": "object"
+      },
+      "StudyAreaResponse": {
+        "description": "Study-area definition used to extract the network (config/params.yaml).",
+        "properties": {
+          "centre_lat": {
+            "title": "Centre Lat",
+            "type": "number"
+          },
+          "centre_lon": {
+            "title": "Centre Lon",
+            "type": "number"
+          },
+          "radius_m": {
+            "title": "Radius M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "centre_lon",
+          "centre_lat",
+          "radius_m"
+        ],
+        "title": "StudyAreaResponse",
+        "type": "object"
+      },
+      "TimeseriesBin": {
+        "properties": {
+          "arrivals": {
+            "title": "Arrivals",
+            "type": "integer"
+          },
+          "bay_util_mean": {
+            "description": "Legal bay utilisation, fraction of capacity",
+            "title": "Bay Util Mean",
+            "type": "number"
+          },
+          "bin_start_s": {
+            "title": "Bin Start S",
+            "type": "number"
+          },
+          "co2_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CO2 emitted in bin, kg",
+            "title": "Co2 Kg"
+          },
+          "corridor_speed_kmh": {
+            "title": "Corridor Speed Kmh",
+            "type": "number"
+          },
+          "dp_count_mean": {
+            "description": "Mean double-parked vehicles in bin",
+            "title": "Dp Count Mean",
+            "type": "number"
+          },
+          "fines_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fines issued in bin, INR",
+            "title": "Fines Inr"
+          },
+          "park_starts": {
+            "title": "Park Starts",
+            "type": "integer"
+          },
+          "veh_hours_lost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Delay incurred in bin, veh-h",
+            "title": "Veh Hours Lost"
+          }
+        },
+        "required": [
+          "bin_start_s",
+          "arrivals",
+          "park_starts",
+          "dp_count_mean",
+          "bay_util_mean",
+          "corridor_speed_kmh"
+        ],
+        "title": "TimeseriesBin",
+        "type": "object"
+      },
+      "TimeseriesResponse": {
+        "properties": {
+          "bin_s": {
+            "title": "Bin S",
+            "type": "number"
+          },
+          "bins": {
+            "items": {
+              "$ref": "#/components/schemas/TimeseriesBin"
+            },
+            "title": "Bins",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "bin_s",
+          "bins"
+        ],
+        "title": "TimeseriesResponse",
+        "type": "object"
+      },
+      "TrajectoriesResponse": {
+        "properties": {
+          "n_vehicles": {
+            "title": "N Vehicles",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/CompactVehicleTrajectory"
+            },
+            "title": "Vehicles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "n_vehicles",
+          "vehicles"
+        ],
+        "title": "TrajectoriesResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "KerbIQ",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/compare": {
+      "get": {
+        "description": "Differences b - a for every KPI both runs report.",
+        "operationId": "compare_compare_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "a",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{1,80}$",
+              "title": "A",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{1,80}$",
+              "title": "B",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare"
+      }
+    },
+    "/demo": {
+      "get": {
+        "description": "Completed precomputed demo runs whose output folders exist on disk.",
+        "operationId": "get_demo_demo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoBundleResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Demo"
+      }
+    },
+    "/demo/ablation": {
+      "get": {
+        "operationId": "demo_ablation_demo_ablation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AblationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Ablation"
+      }
+    },
+    "/demo/pareto": {
+      "get": {
+        "operationId": "demo_pareto_demo_pareto_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParetoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Pareto"
+      }
+    },
+    "/docs/{name}": {
+      "get": {
+        "operationId": "project_doc_docs__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Project Doc"
+      }
+    },
+    "/economics": {
+      "get": {
+        "operationId": "economics_economics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Economics"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/impact": {
+      "get": {
+        "operationId": "impact_impact_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "a",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{1,80}$",
+              "title": "A",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{1,80}$",
+              "title": "B",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Impact"
+      }
+    },
+    "/kerb": {
+      "get": {
+        "operationId": "get_kerb_kerb_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KerbResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Kerb"
+      }
+    },
+    "/network": {
+      "get": {
+        "operationId": "get_network_network_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Network"
+      }
+    },
+    "/optimize": {
+      "post": {
+        "operationId": "create_optimize_optimize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizeCreateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Optimize"
+      }
+    },
+    "/optimize/{opt_id}": {
+      "get": {
+        "operationId": "get_optimize_optimize__opt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opt_id",
+            "required": true,
+            "schema": {
+              "title": "Opt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizeStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Optimize"
+      }
+    },
+    "/pois": {
+      "get": {
+        "description": "Points of interest with their modelled delivery demand (deliveries/day).",
+        "operationId": "get_pois_pois_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Pois"
+      }
+    },
+    "/runs": {
+      "get": {
+        "operationId": "list_runs_runs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RunRecord"
+                  },
+                  "title": "Response List Runs Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Runs"
+      },
+      "post": {
+        "operationId": "create_run_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunCreateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Run"
+      }
+    },
+    "/runs/{run_id}": {
+      "get": {
+        "operationId": "get_run_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run"
+      }
+    },
+    "/runs/{run_id}/bay-occupancy": {
+      "get": {
+        "description": "All legal-bay occupancy intervals of a run, columnar (compact for replay).",
+        "operationId": "get_bay_occupancy_intervals_runs__run_id__bay_occupancy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BayOccupancyIntervals"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bay Occupancy Intervals"
+      }
+    },
+    "/runs/{run_id}/bays-busiest": {
+      "get": {
+        "operationId": "busiest_bays_runs__run_id__bays_busiest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusiestBaysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Busiest Bays"
+      }
+    },
+    "/runs/{run_id}/bays/{bay_id}": {
+      "get": {
+        "operationId": "get_bay_occupancy_runs__run_id__bays__bay_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "bay_id",
+            "required": true,
+            "schema": {
+              "title": "Bay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BayOccupancyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bay Occupancy"
+      }
+    },
+    "/runs/{run_id}/bays/{bay_id}/profile": {
+      "get": {
+        "operationId": "bay_profile_runs__run_id__bays__bay_id__profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "bay_id",
+            "required": true,
+            "schema": {
+              "title": "Bay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BayProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bay Profile"
+      }
+    },
+    "/runs/{run_id}/edge-speeds": {
+      "get": {
+        "description": "Binned free-flow/BPR speed ratio per edge (see engine/edge_speeds.py).",
+        "operationId": "get_edge_speeds_runs__run_id__edge_speeds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeSpeedsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Edge Speeds"
+      }
+    },
+    "/runs/{run_id}/stops": {
+      "get": {
+        "description": "Every kerbside stop of a run (legal, double-parked, footpath), columnar.\n\nLocation: the bay's centroid for legal stops; the vehicle's destination\npoint (last trajectory point) for double-parked and footpath stops.",
+        "operationId": "get_stops_runs__run_id__stops_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Stops"
+      }
+    },
+    "/runs/{run_id}/summary": {
+      "get": {
+        "operationId": "run_summary_runs__run_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Summary"
+      }
+    },
+    "/runs/{run_id}/timeseries": {
+      "get": {
+        "operationId": "get_timeseries_runs__run_id__timeseries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeseriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Timeseries"
+      }
+    },
+    "/runs/{run_id}/trajectories": {
+      "get": {
+        "operationId": "get_trajectories_runs__run_id__trajectories_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrajectoriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Trajectories"
+      }
+    },
+    "/scenarios": {
+      "get": {
+        "operationId": "list_scenarios_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Scenarios"
+      }
+    },
+    "/scenarios/validate": {
+      "post": {
+        "operationId": "validate_scenario_scenarios_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioValidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Validate Scenario"
+      }
+    },
+    "/scenarios/{name}": {
+      "get": {
+        "description": "Full validated scenario (policies with all parameters resolved).",
+        "operationId": "get_scenario_scenarios__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Scenario Scenarios  Name  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Scenario"
+      }
+    },
+    "/study-area": {
+      "get": {
+        "description": "Centre and radius from which the OSM network was extracted.",
+        "operationId": "get_study_area_study_area_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAreaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Study Area"
+      }
+    }
+  }
+}

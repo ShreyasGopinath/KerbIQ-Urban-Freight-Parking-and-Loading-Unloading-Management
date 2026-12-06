@@ -1,0 +1,10 @@
+name: hub_cargobike
+description: "P6 — Micro-hub consolidating 40% of truck/3W deliveries onto electric cargobikes."
+policies:
+  - type: micro_hub
+    params:
+      consolidation_share: 0.40
+      last_mile_class: cargobike
+      dwell_scale: 0.40
+      hub_handling_s: 120.0
+      hub_cost_inr: 30.0

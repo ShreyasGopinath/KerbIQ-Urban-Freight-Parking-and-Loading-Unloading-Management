@@ -1,0 +1,25 @@
+name: combined_example
+description: "Combined package: static loading zones + dynamic pricing + off-peak incentive + active patrols."
+policies:
+  - type: static_zones
+    params:
+      n_bays: 25
+      selection_rule: illegal_first
+  - type: dynamic_pricing
+    params:
+      interval_s: 900
+      min_price_inr: 0.0
+      max_price_inr: 80.0
+      step_inr: 10.0
+      target_occ_low: 0.45
+      target_occ_high: 0.75
+      initial_price_inr: 10.0
+  - type: offpeak
+    params:
+      shift_fraction: 0.30
+enforcement:
+  intensity_scale: 3.0
+  fine_amount_inr: 1000.0
+  n_patrol_units: 2
+  detection_radius_m: 150.0
+  force_depart_on_fine: true
