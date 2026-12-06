@@ -1,6 +1,7 @@
 "use client";
 /** Live run progress from the API WebSocket (status + seeds completed). */
 import { useEffect, useState } from "react";
+import { getToken } from "@/lib/auth/session";
 import { API_URL } from "@/lib/env";
 
 export interface Progress {
@@ -14,7 +15,9 @@ export function useRunProgress(runId: string | null, total: number): Progress | 
   const [p, setP] = useState<{ id: string; v: Progress } | null>(null);
   useEffect(() => {
     if (!runId) return;
-    const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/runs/${encodeURIComponent(runId)}`);
+    const token = getToken();
+    const q = token ? `?token=${encodeURIComponent(token)}` : "";
+    const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/runs/${encodeURIComponent(runId)}${q}`);
     ws.onmessage = (e) => {
       const m = JSON.parse(String(e.data)) as { status?: Progress["status"]; n_seeds_done?: number; n_seeds?: number; error?: string | null };
       if (!m.status) {

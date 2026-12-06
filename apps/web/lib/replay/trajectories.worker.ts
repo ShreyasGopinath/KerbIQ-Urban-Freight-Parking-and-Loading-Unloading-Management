@@ -3,18 +3,18 @@
  * Web Worker: fetches a run's trajectories and decodes them into typed arrays
  * off the main thread, then transfers the buffers (zero-copy).
  *
- * Message in:  { url: string, dayStart: number }
+ * Message in:  { url: string, dayStart: number, fallbackUrl?: string, headers?: auth header }
  * Message out: { ok: true, data: TripsBinary } | { ok: false, error: string }
  */
 import { decodeTrajectories, transferables, type RawTrajectory } from "./decode";
 
 declare const self: DedicatedWorkerGlobalScope;
 
-self.onmessage = async (e: MessageEvent<{ url: string; dayStart: number; fallbackUrl?: string }>) => {
+self.onmessage = async (e: MessageEvent<{ url: string; dayStart: number; fallbackUrl?: string; headers?: Record<string, string> }>) => {
   try {
     let res: Response;
     try {
-      res = await fetch(e.data.url);
+      res = await fetch(e.data.url, { headers: e.data.headers ?? {} });
     } catch (err) {
       // API unreachable: use the offline demo bundle snapshot if there is one.
       if (!e.data.fallbackUrl) throw err;

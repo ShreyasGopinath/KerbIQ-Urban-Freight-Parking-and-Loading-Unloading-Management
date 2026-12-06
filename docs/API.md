@@ -23,6 +23,8 @@ curl -X POST localhost:8000/copilot/brief -H 'content-type: application/json' \
 ## Endpoints
 | Method | Path | Query | Body | Response | Description |
 |---|---|---|---|---|---|
+| `POST` | `/auth/login` |  | LoginRequest | LoginResponse | Login |
+| `GET` | `/auth/status` |  |  | AuthStatus | Auth Status |
 | `GET` | `/compare` | `a`, `b` |  | CompareResponse | Differences b - a for every KPI both runs report. |
 | `POST` | `/copilot/brief` |  | BriefRequest | BriefResponse | One-page markdown brief for a run or a comparison; every figure read from run outputs. |
 | `POST` | `/copilot/chat` |  | ChatRequest |  | Stream events (status, tool, proposal, run, final, error), one JSON per SSE message. |

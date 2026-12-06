@@ -1,4 +1,5 @@
 "use client";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { CopilotButton } from "@/components/copilot/CopilotDock";
 import type { ReactNode } from "react";
 import { Glass } from "@/components/panels/Glass";
@@ -20,6 +21,7 @@ export function TopBar({ children, right }: { children?: ReactNode; right?: Reac
       {children ? <div className="flex min-w-0 items-center gap-2">{children}</div> : null}
       <div className="flex shrink-0 items-center gap-2">
         <CopilotButton />
+        <SignOutButton />
         {right ?? null}
       </div>
     </Glass>

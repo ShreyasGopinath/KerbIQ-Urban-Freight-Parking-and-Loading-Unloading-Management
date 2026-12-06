@@ -207,6 +207,14 @@ class CopilotParams(BaseModel):
     limits: CopilotLimits = Field(default_factory=CopilotLimits)
 
 
+class AuthParams(BaseModel):
+    """Sign-in settings (access control, not model dynamics)."""
+
+    token_ttl_h: float = Field(default=12.0, gt=0, le=168)
+    login_attempts_per_window: int = Field(default=5, ge=1)
+    login_window_s: float = Field(default=60.0, gt=0)
+
+
 class SimParams(BaseModel):
     network: NetworkParams
     kerb: KerbParams = KerbParams()
@@ -221,6 +229,7 @@ class SimParams(BaseModel):
     economics: EconomicsParams = EconomicsParams()
     engine: EngineParams = EngineParams()
     copilot: CopilotParams = Field(default_factory=CopilotParams)
+    auth: AuthParams = Field(default_factory=AuthParams)
 
     @classmethod
     def load(cls, path: Path | str) -> "SimParams":

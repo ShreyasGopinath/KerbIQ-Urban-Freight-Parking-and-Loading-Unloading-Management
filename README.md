@@ -58,6 +58,19 @@ Copilot works with any OpenAI-compatible provider: set `KERBIQ_COPILOT_PROVIDER`
 `docker compose up -d`. Without a key, every other feature works and the Copilot offers recorded
 answers only. The key stays on the server; it is never sent to the browser or logged.
 
+## Sign-in
+
+KerbIQ supports one invited account. Create it with
+`services/sim/.venv/bin/python scripts/add_user.py`, which writes a scrypt password hash and a
+signing key to `.env`. Then restart the API (or `docker compose up -d`).
+- Once an account exists, **every API endpoint except `/health` requires sign-in**, and the web
+  app opens on a sign-in page.
+- Without an account (fresh clone, local development), sign-in is off.
+
+## Deploying (free)
+
+Web app on **Vercel**, API on a **Hugging Face Space**, both behind sign-in. Step-by-step instructions: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Development setup (without Docker)
 
 Needs Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22+ and pnpm.
@@ -93,6 +106,7 @@ make check     # ruff, mypy, pytest (coverage gate), web typecheck + lint
 - [Future work](docs/FUTURE_WORK.md)
 - [Decisions log](docs/DECISIONS.md)
 - [Report skeleton](docs/report/)
+- [Deployment](docs/DEPLOY.md)
 
 ## Licences and attribution
 

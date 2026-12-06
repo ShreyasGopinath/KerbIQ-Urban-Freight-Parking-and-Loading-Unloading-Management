@@ -3,6 +3,7 @@
  * (no API key ever reaches the browser; the server holds it), and loads
  * recorded conversations for offline replay.
  */
+import { authHeaders, useAuth } from "@/lib/auth/session";
 import { API_URL } from "@/lib/env";
 import type { CopilotEvent, CopilotRecording, CopilotStatus, RecordingIndex } from "./types";
 
@@ -13,7 +14,7 @@ export class CopilotHttpError extends Error {
 }
 
 export async function copilotStatus(signal?: AbortSignal): Promise<CopilotStatus> {
-  const r = await fetch(`${API_URL}/copilot/status`, { signal });
+  const r = await fetch(`${API_URL}/copilot/status`, { signal, headers: authHeaders() });
   if (!r.ok) throw new CopilotHttpError(r.status, `Copilot status ${r.status}`);
   return (await r.json()) as CopilotStatus;
 }
@@ -26,10 +27,14 @@ export async function streamChat(
 ): Promise<void> {
   const r = await fetch(`${API_URL}/copilot/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ message, history }),
     signal,
   });
+  if (r.status === 401) {
+    useAuth.getState().unauthorized();
+    throw new CopilotHttpError(401, "Your session has ended. Sign in again.");
+  }
   if (!r.ok || !r.body) {
     let detail = `Copilot request failed (${r.status})`;
     try {

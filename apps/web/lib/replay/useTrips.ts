@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { bundleKey } from "@/lib/api/client";
+import { authHeaders } from "@/lib/auth/session";
 import { API_URL } from "@/lib/env";
 import type { TripsBinary } from "./decode";
 
@@ -41,6 +42,7 @@ export function useTrips(runId: string | null, dayStart: number | null): TripsSt
     worker.postMessage({
       url: `${API_URL}${path}`,
       fallbackUrl: `${window.location.origin}/demo-bundle/${bundleKey(path)}.json`,
+      headers: authHeaders(),
       dayStart,
     });
     return () => worker.terminate();

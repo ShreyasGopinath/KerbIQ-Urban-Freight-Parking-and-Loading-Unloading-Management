@@ -60,3 +60,9 @@ All parameters live in `config/params.yaml`. This table mirrors them for quick r
 | limits.max_enforcement_intensity | 5.0 | ASSUMPTION |
 | limits.max_patrol_units | 10 | ASSUMPTION |
 | limits.max_fee_inr | 500 | ASSUMPTION |
+
+### auth (access control; not model dynamics)
+| key | value | source |
+|---|---|---|
+| token_ttl_h | 12 | ASSUMPTION (one working day) |
+| login_attempts_per_window / login_window_s | 5 / 60 | ASSUMPTION (slows password guessing) |

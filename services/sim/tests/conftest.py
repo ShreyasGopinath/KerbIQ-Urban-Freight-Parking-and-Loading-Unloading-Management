@@ -10,6 +10,9 @@ from shapely.geometry import LineString, Point
 
 # API tests use empty temporary run dirs: don't unpack the demo snapshot into them.
 os.environ.setdefault("KERBIQ_UNPACK_DEMO", "0")
+# Sign-in off unless a test enables it (tests/test_auth.py), whatever the developer's shell exports.
+for _k in ("KERBIQ_AUTH_USER", "KERBIQ_AUTH_PASSWORD_HASH", "KERBIQ_AUTH_SECRET"):
+    os.environ.pop(_k, None)
 
 
 def _make_graph() -> nx.MultiDiGraph:

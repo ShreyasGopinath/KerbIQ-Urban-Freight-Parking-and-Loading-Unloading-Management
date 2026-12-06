@@ -177,6 +177,8 @@ test.describe("Accessibility", () => {
     test.skip(info.project.name === "mobile", "desktop");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/pareto");
+    await expect(page.getByTestId("auth-checking")).toHaveCount(0); // session check finished
+    await expect(page.locator("#main")).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByTestId("skip-link")).toBeFocused();
     await page.keyboard.press("Enter");

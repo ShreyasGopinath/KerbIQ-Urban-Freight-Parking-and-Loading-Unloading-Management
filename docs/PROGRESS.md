@@ -64,3 +64,9 @@
 - Docs: README, ARCHITECTURE, MODEL, API (generated), PERFORMANCE, LIMITATIONS, FUTURE_WORK; report skeleton + build script; About & licences page.
 - Fixed: `httpx` was a dev-only dependency although the Copilot needs it at runtime (found by the Docker build).
 - Open: project licence (author's choice), `docs/LITERATURE.md`, pandoc for the PDF, stale main table in parameters.md.
+
+## Sign-in and deployment prep (2026-12-06)
+- API-enforced single-account sign-in (scrypt + signed tokens), `/login` page, sign-out, session handling across REST, SSE, worker and WebSocket; `scripts/add_user.py`.
+- Tests: 12 auth pytest; Playwright `auth.spec.ts` (redirect, wrong password, sign-in, data, Copilot, sign-out, open-redirect) on desktop + mobile against an auth-enabled API.
+- Deployment: `docs/DEPLOY.md`, `deploy/hf-space/`, `scripts/deploy_hf_space.py`, CORS from `KERBIQ_CORS_ORIGINS`.
+- Open: create the real account, choose public Space vs. other API host, deploy.

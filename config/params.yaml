@@ -315,3 +315,10 @@ copilot:
     max_enforcement_intensity: 5.0  # ASSUMPTION — optimiser search range tops out at 4.0
     max_patrol_units: 10         # ASSUMPTION
     max_fee_inr: 500             # ASSUMPTION — booking fee, overstay penalty, hub cost per delivery
+
+# ── Access control (not model parameters). Credentials themselves come from the environment:
+#    KERBIQ_AUTH_USER, KERBIQ_AUTH_PASSWORD_HASH, KERBIQ_AUTH_SECRET (see scripts/add_user.py).
+auth:
+  token_ttl_h: 12                # ASSUMPTION — one working day per sign-in
+  login_attempts_per_window: 5   # ASSUMPTION — per client IP, slows password guessing
+  login_window_s: 60

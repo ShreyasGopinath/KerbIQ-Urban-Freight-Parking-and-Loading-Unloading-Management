@@ -18,9 +18,12 @@ from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import ValidationError
 
 from kerbiq.api import routes_copilot, routes_geo, routes_insight, routes_lab, routes_replay
+from kerbiq.api.auth import AuthMiddleware, auth_from_env
+from kerbiq.api.auth import build_router as build_auth_router
 from kerbiq.api.demo_registry import register_demo_runs
 from kerbiq.api.demo_snapshot import ensure_demo_runs
 from kerbiq.api.paths import resolve_seed_dir, run_record
+from kerbiq.api.ratelimit import RateLimiter
 from kerbiq.api.schemas import (
     SCENARIO_NAME_PATTERN,
     HealthResponse,
@@ -38,11 +41,23 @@ from kerbiq.api.schemas import (
     ScenarioValidateResponse,
 )
 from kerbiq.api.store import RunStore
+from kerbiq.config import AuthParams, SimParams
 from kerbiq.engine.scenario import Scenario, policy_param_schemas
 
 
 def _default_root() -> Path:
     return Path(__file__).resolve().parents[4]
+
+
+def _auth_params(root: Path) -> AuthParams:
+    path = root / "config/params.yaml"
+    return SimParams.load(path).auth if path.exists() else AuthParams()
+
+
+def _cors_origins() -> list[str]:
+    """Local dev origins plus KERBIQ_CORS_ORIGINS (comma-separated, e.g. the Vercel URL)."""
+    extra = [o.strip().rstrip("/") for o in os.environ.get("KERBIQ_CORS_ORIGINS", "").split(",")]
+    return ["http://localhost:3000", "http://127.0.0.1:3000"] + [o for o in extra if o]
 
 
 def create_app(
@@ -66,16 +81,27 @@ def create_app(
             store.shutdown()
 
     app = FastAPI(title="KerbIQ", version="0.1.0", lifespan=lifespan)
+    # Sign-in (single account from the environment; disabled when not configured).
+    auth_params = _auth_params(repo_root)
+    auth_cfg = auth_from_env(auth_params.token_ttl_h)
+    app.state.auth = auth_cfg
+    # Added first = innermost: CORS (added last) still decorates 401 responses.
+    app.add_middleware(AuthMiddleware, config=auth_cfg)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origins=_cors_origins(),
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
     app.state.store = store
     app.state.root = repo_root
+    app.include_router(
+        build_auth_router(
+            auth_cfg, RateLimiter(auth_params.login_attempts_per_window, auth_params.login_window_s)
+        )
+    )
     app.include_router(routes_geo.router)
     app.include_router(routes_replay.router)
     app.include_router(routes_lab.router)
@@ -93,9 +119,7 @@ def create_app(
         if sc_dir.exists():
             for path in sorted(sc_dir.glob("*.yaml")):
                 sc = Scenario.load(path)
-                pols: list[str] = (
-                    [str(p.type) for p in sc.policies] if sc.policies else [sc.policy]
-                )
+                pols: list[str] = [str(p.type) for p in sc.policies] if sc.policies else [sc.policy]
                 items.append(
                     ScenarioSummary(name=sc.name, description=sc.description, policies=pols)
                 )
@@ -199,10 +223,15 @@ def create_app(
                 n_seeds = len(json.loads(row["seeds_json"]))
                 if (row["status"], done) != last_status:
                     last_status = (row["status"], done)
-                    await websocket.send_json({
-                        "run_id": run_id, "status": row["status"], "error": row["error"],
-                        "n_seeds_done": done, "n_seeds": n_seeds,
-                    })
+                    await websocket.send_json(
+                        {
+                            "run_id": run_id,
+                            "status": row["status"],
+                            "error": row["error"],
+                            "n_seeds_done": done,
+                            "n_seeds": n_seeds,
+                        }
+                    )
                 if row["status"] in ("completed", "failed"):
                     break
                 await asyncio.sleep(0.25)

@@ -3,6 +3,7 @@
  * the generated OpenAPI schema; errors carry the HTTP status and FastAPI
  * `detail` so the UI can explain what failed.
  */
+import { authHeaders, useAuth } from "@/lib/auth/session";
 import { API_URL } from "@/lib/env";
 import type {
   BayOccupancyIntervals,
@@ -73,7 +74,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: { "content-type": "application/json", ...init?.headers },
+      headers: { "content-type": "application/json", ...authHeaders(), ...init?.headers },
     });
   } catch {
     if (!init?.method || init.method === "GET") {
@@ -81,6 +82,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       if (snap !== null) return snap;
     }
     throw new ApiError(0, `Can't reach the simulation API at ${API_URL}. Start it with \`make dev\``, path);
+  }
+  if (res.status === 401) {
+    useAuth.getState().unauthorized();
+    throw new ApiError(401, "Your session has ended. Sign in again.", path);
   }
   if (!res.ok) {
     let detail = res.statusText;
