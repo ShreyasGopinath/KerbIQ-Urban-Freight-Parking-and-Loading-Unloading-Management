@@ -75,6 +75,11 @@ def main() -> int:
         "--private", action="store_true", help="private Space (browsers then cannot call it)"
     )
     a = ap.parse_args()
+    owner = a.space.split("/")[0]
+    if owner.startswith("hf_") or "/" not in a.space:
+        print("--space must be YOUR_HF_USERNAME/space-name (not the token). If you pasted a token "
+              "there, revoke it at https://huggingface.co/settings/tokens and create a new one.")
+        return 1
     try:
         from huggingface_hub import HfApi
     except ImportError:
