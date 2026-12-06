@@ -104,8 +104,10 @@ test.describe("Demo Mode", () => {
     await expect(overlay).toHaveCount(0);
   });
 
-  test("works fully offline: no API, no internet tiles", async ({ page, context }, info) => {
+  test("works fully offline: no API, no internet tiles", async ({ page, context, request }, info) => {
     test.skip(info.project.name === "mobile", "desktop only");
+    const bundle = await request.get("/demo-bundle/index.json");
+    test.skip(!bundle.ok(), "offline bundle not built (run `make offline`; it is git-ignored)");
     test.setTimeout(120_000);
     // Block the API and every non-localhost:3000 request (tiles, fonts, style).
     await context.route(/^https?:\/\/(?!localhost:3000)/, (r) => r.abort("internetdisconnected"));

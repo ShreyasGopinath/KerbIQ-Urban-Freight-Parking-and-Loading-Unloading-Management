@@ -26,4 +26,6 @@ RUN useradd --create-home kerbiq && mkdir -p /app/runs && chown -R kerbiq /app/r
 USER kerbiq
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=6 \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
-CMD ["uvicorn", "kerbiq.api:app", "--host", "0.0.0.0", "--port", "8000"]
+# Keep-alive 75 s (uvicorn default 5 s): behind Docker Desktop's port proxy, a server-side idle
+# close is not always passed to the client, which then reuses a dead connection and hangs.
+CMD ["uvicorn", "kerbiq.api:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "75"]
