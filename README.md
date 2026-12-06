@@ -94,6 +94,8 @@ make check     # ruff, mypy, pytest (coverage gate), web typecheck + lint
 
 ## Documentation
 
+**New here? Start with the [User manual](docs/USER_MANUAL.md):** a guided tour of every screen, with the project explained along the way.
+
 - [Architecture](docs/ARCHITECTURE.md)
 - [Model and equations](docs/MODEL.md)
 - [Parameters](docs/parameters.md)
