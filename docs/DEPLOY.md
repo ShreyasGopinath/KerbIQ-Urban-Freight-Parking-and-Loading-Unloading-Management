@@ -28,10 +28,11 @@ The password itself is stored nowhere. To change the password, run it again and 
 2. Under **Settings → Access Tokens → Create new token**, choose type **Write** and copy it (`hf_…`).
 3. Pick your Vercel URL now. It is `https://<project-name>.vercel.app`; you choose the project name
    in step 3, and can fix it here later.
-4. Run, with your token, Hugging Face username and Vercel URL:
+4. Run, with your Vercel URL. The script asks for the token (hidden), checks it, and uses your
+   account name for the Space (`<username>/kerbiq-api`):
 ```bash
-HF_TOKEN=hf_xxx ~/.local/bin/uv run --with huggingface_hub \
-  python scripts/deploy_hf_space.py --space YOUR_HF_USERNAME/kerbiq-api --cors https://YOUR-PROJECT.vercel.app
+~/.local/bin/uv run --with huggingface_hub \
+  python scripts/deploy_hf_space.py --cors https://YOUR-PROJECT.vercel.app
 ```
 The script:
 - creates the Space;
