@@ -37,7 +37,7 @@ Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Dock
 Compose v2), about 3 GB of free disk and ports 3000 and 8000 free.
 
 ```bash
-git clone <this-repo> kerbiq && cd kerbiq
+git clone https://github.com/YOUR_USERNAME/KerbIQ-Urban-Freight-Parking-and-Loading-Unloading-Management.git kerbiq && cd kerbiq
 docker compose up --build
 ```
 
